@@ -5,7 +5,7 @@ description: Audit and fix web UIs across foldable devices, narrow cover screens
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
-Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.0.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.1.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
 
 
 Run `npx hingecheck <url> --check-transition` to audit any local or live web UI across 6 foldable postures (Galaxy Z Fold cover, Z Fold inner book, Pixel 9 Pro Fold inner, Z Fold tabletop, Z Flip Flex tabletop, and Z Flip cover window).

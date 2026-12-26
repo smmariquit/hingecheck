@@ -2,25 +2,23 @@
 
 A centered print button can land right on the fold. Hingecheck opens a URL in Chromium, tests six foldable layouts and points to the CSS selectors that need attention.
 
-[Watch the 18-second demo](https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-demo.mp4) | [Download the interactive demo](https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-demo.zip) | [View all six screenshots](demo/shots/before.png)
-
-![The original ticket crosses the hinge. The fixed ticket fits in the left pane.](demo/preview.png)
+[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.1.0/hingecheck-studio.mp4) | [Download v1.1.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.1.0) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
 
 ![Studio shows a live train ticket crossing a flexible crease and the CSS that moves it to one pane.](demo/studio.png)
 
-From a checkout, use Node.js 20 or newer and run the following commands.
+Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.
 
 ```sh
-npm ci
+npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.1.0/hingecheck-1.1.0.tgz
 npx playwright install chromium
-npm run studio
+npx hingecheck --studio
 ```
 
 Open the local address printed by the CLI. Use **Pick element** to select the ticket, then switch to **24px gap**. Click **Apply CSS** to move the ticket out of the hinge. Tap the return button, unfold the device and watch the page keep your selection.
 
-To try your own app, start its dev server, then run `npm run studio -- http://localhost:3000`. An installed build with Studio also accepts `npx hingecheck --studio http://localhost:3000`. Studio uses an isolated Chromium session. Only preview sites you trust. Taps reach the real page and can submit forms. CSS overrides stay in that preview. The local server binds to the loopback interface. Stop it with Ctrl+C.
+To try your own app, start its dev server, then run `npx hingecheck --studio http://localhost:3000`. Studio uses an isolated Chromium session. Only preview sites you trust. Taps reach the real page and can submit forms. CSS overrides stay in that preview. The local server binds to the loopback interface. Stop it with Ctrl+C.
 
 ### How the browser handles a fold
 
@@ -46,21 +44,19 @@ Chromium performs layout and captures a frame after each interaction. Three.js b
 
 The angle slider controls the model. In this simulation, 180° selects continuous posture, while a bend selects folded posture. A fixed gap keeps both segments even when flat. Real hardware can choose different thresholds. See the [Device Posture specification](https://www.w3.org/TR/device-posture/) and [Chromium’s viewport segment guide](https://developer.chrome.com/blog/viewport-segments-api-shipped).
 
-## Quick start for the v1.0.0 audit CLI
-
-Use Node.js 20 or newer. Install the v1 package from GitHub Releases in your project.
+## Audit a URL
 
 ```sh
-npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-1.0.0.tgz
-npx playwright install chromium
 npx hingecheck http://localhost:3000 --check-transition
 ```
 
 Open `hingecheck-report/contact-sheet.png` to compare layouts. Read `report.md` for the selectors and suggested fixes. The transition check unfolds the page without reloading it.
 
-## Reproduce the demo
+## Reproduce the audit demo
 
-Unzip the demo and open `demo/index.html` to compare the screenshots offline. To audit the ticket yourself, serve the demo folder from the repository root with `python3 -m http.server 4178 --bind 127.0.0.1 --directory demo`. Run these commands from the project where you installed Hingecheck.
+![The original ticket crosses the hinge. The fixed ticket fits in the left pane.](demo/preview.png)
+
+[Download the offline comparison](https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-demo.zip). Unzip the demo and open `demo/index.html` to compare the screenshots offline. To audit the ticket yourself, serve the demo folder from the repository root with `python3 -m http.server 4178 --bind 127.0.0.1 --directory demo`. Run these commands from the project where you installed Hingecheck.
 
 ```sh
 npx hingecheck 'http://127.0.0.1:4178/ticket.html?before' --out before --fail-on none
@@ -113,6 +109,7 @@ Running `hingecheck` writes three artifacts to `--out` (default `./hingecheck-re
 ```text
 hingecheck <url> [options]
 
+  --studio               Launch the local simulator with the supplied URL or the demo
   --out <dir>            Output directory (default: ./hingecheck-report)
   --presets <ids>        Comma-separated preset IDs (default: all)
   --check-transition     Test live cover -> unfolded DOM continuity without reload
@@ -145,6 +142,8 @@ console.log(report.summary);
 The presets model CSS geometry in Chromium. The 24px hinge bands are synthetic stress tests. A warning means a control overlaps that band. Real creases vary by device. Check glare, browser toolbars and reach on hardware before release.
 
 ## Development
+
+Run `npm run studio` after setup to launch Studio from a checkout.
 
 ```sh
 npm ci
