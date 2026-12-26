@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Northbound</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#194641;color:#14372f;font:18px Arial,sans-serif}
+#landscape {position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main {display:grid;place-items:center;height:100dvh}
+#ticket {width:390px;background:#fffbed;border-radius:24px;box-shadow:0 26px 65px #071c1755, 0 4px 14px #071c171c}
+header,section,footer {padding:24px 28px}
+header,dl {display:flex;align-items:center;justify-content:space-between}
+header {background:#ddfa89;border-radius:24px 24px 0 0}
+strong {font:italic bold 31px/1 Georgia,serif;letter-spacing:-1.5px}
+small {font:bold 15px monospace}
+h1 {font:normal 54px/.98 Georgia,serif;letter-spacing:-2.2px;margin:0 0 26px}
+dl {margin:0}
+dt {font-size:16px;color:#46675e}
+dd {margin:5px 0 0;font:bold 24px monospace}
+footer {border-top:2px dashed #c2c7ac;text-align:center}
+button {font:600 18px Arial,sans-serif;border:0;background:#14372f;color:white;border-radius:40px;padding:16px 30px;cursor:pointer}
+button:active {background:#296358}
+</style>
+<svg id="landscape" viewBox="0 0 884 1104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#81bbc6"/><stop offset=".39" stop-color="#ffe1ad"/><stop offset=".55" stop-color="#ffb984"/><stop offset="1" stop-color="#6ca7a2"/>
+  </linearGradient>
+  <linearGradient id="lake" x2=".2" y2="1">
+   <stop stop-color="#cfdebd"/><stop offset=".4" stop-color="#7dbaae"/><stop offset="1" stop-color="#28685e"/>
+  </linearGradient>
+  <linearGradient id="hill">
+   <stop stop-color="#184e49"/><stop offset="1" stop-color="#418478"/>
+  </linearGradient>
+  <pattern id="arches" patternUnits="userSpaceOnUse" width="90" height="210" y="848">
+   <path fill="#163e38" d="M0 0h90v210H80V68a35 35 0 0 0-70 0v142H0Z"/>
+   <path fill="#326055" d="M13 210H8V68a37 37 0 0 1 74 0v8a35 35 0 0 0-69-8Z"/>
+  </pattern>
+  <pattern id="carriage" patternUnits="userSpaceOnUse" width="104" height="34" y="811">
+   <rect x="1" width="101" height="32" rx="4" fill="#ffe4ad"/>
+   <path fill="#e77038" d="M0 22H102V32H0Z"/>
+   <path stroke="#315450" stroke-width="10" stroke-dasharray="11 4" d="M7 13H97"/>
+  </pattern>
+  <path id="tree" d="M0 0l-14 34h7l-16 28h10l-17 32h60L13 62h10L7 34h7Z"/>
+ </defs>
+ <rect width="884" height="1104" fill="url(#sky)"/>
+ <circle cx="668" cy="208" r="94" fill="#fff3bb"/>
+ <path fill="#fff6da" opacity=".6" d="M0 195h353l-144-9-33-10-60 2-54-10-62 8ZM560 270h324v-30l-85 3-24 13-98 4ZM133 236h243l-127-10Z"/>
+ <path fill="none" stroke="#345552" stroke-width="4" stroke-linecap="round" d="M180 107q19-5 29 10 5-20 24-20m7 39q13-5 20 6 4-13 17-13m128 68q13-5 20 6 4-13 17-13"/>
+ <path fill="#80a29b" d="M0 410 185 272l55 42 44-18 137 90 200-82 71 32 192-102v450H0Z"/>
+ <path fill="#52877c" d="m0 272 87 47 28 48 107 49 24 45 204 61 272-153 72-6 90-63v345H0Z"/>
+ <path fill="#397269" d="M0 378 127 449l96 87 96 27 127 50 221-99 217-118v324H0Z"/>
+ <rect y="601" width="884" height="503" fill="url(#lake)"/>
+ <path fill="#f0dfb1" opacity=".76" d="m503 625 277 6-140 9Zm100 30 139 6-223 5Zm-49 37 159-10 37 8Zm-452 35 287-8-91 9Zm42 19 325-7-136 11Zm360 24 244-10-86 8Z"/>
+ <path fill="url(#hill)" d="M0 485q116 64 188 145l190 47-378 3ZM884 493Q745 510 682 616l-71 22 273 9Z"/>
+ <path fill="#1d554e" d="M0 719Q185 760 300 804L0 882ZM884 622 711 711l-115 74 288 70Z"/>
+ <path fill="#d6ac67" d="m884 700-173 45-63 35 236 61Z"/>
+ <path fill="url(#arches)" d="M0 848H884V1054H0Z"/>
+ <path fill="#112f2c" d="M0 841H884V858H0Z"/>
+ <path fill="url(#carriage)" d="M125 811h499v31H125Z"/>
+ <path fill="#ffe2ac" d="M625 811h70q28 0 55 29H625Z"/>
+ <path fill="#213b38" d="M697 815h12l19 11h-20ZM635 818h42v8h-42Z"/>
+ <path fill="#eb6c33" d="M625 833h119l8 7H625Z"/>
+ <path fill="#10463e" d="M0 788q214 86 442 218l442-216v314H0Z"/>
+ <g fill="#123d36">
+   <use href="#tree" transform="translate(828 610) scale(3.8)"/><use href="#tree" transform="translate(754 733) scale(2)"/>
+   <use href="#tree" transform="translate(34 665) scale(3.4)"/><use href="#tree" transform="translate(138 749) scale(2.2)"/>
+ </g>
+ <path fill="#0b322e" d="M0 880q370 170 566 160l318-172v236H0Z"/>
+ <g fill="#0b322e">
+   <use href="#tree" transform="translate(680 835) scale(2.6)"/><use href="#tree" transform="translate(582 904) scale(2.2)"/>
+   <use href="#tree" transform="translate(253 854) scale(2.6)"/><use href="#tree" transform="translate(197 823) scale(2.2)"/>
+ </g>
+</svg>
+<main>
+  <article id="ticket" role="dialog" aria-labelledby="route">
+    <header><strong>Northbound</strong><small>TRAIN 04</small></header>
+    <section>
+      <h1 id="route">Manila to<br>Los Baños</h1>
+      <dl>
+        <div><dt>Departure</dt><dd>08:10</dd></div>
+        <div><dt>Coach</dt><dd>03</dd></div>
+        <div><dt>Seat</dt><dd>14A</dd></div>
+      </dl>
+    </section>
+    <footer><button id="trip" type="button">Return ticket</button></footer>
+  </article>
+</main>
+<script>
+let returning = false
+document.querySelector('button').onclick = () => {
+  returning = !returning
+  document.querySelector('h1').innerHTML = returning ? 'Los Baños to<br>Manila' : 'Manila to<br>Los Baños'
+  document.querySelector('small').textContent = returning ? 'TRAIN 09' : 'TRAIN 04'
+  document.querySelector('dd').textContent = returning ? '18:25' : '08:10'
+  document.querySelector('button').textContent = returning ? 'Outbound ticket' : 'Return ticket'
+}
+</script>
+</html>

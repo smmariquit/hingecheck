@@ -162,14 +162,15 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
         const isVertical = hinge.orientation === "vertical";
         const viewportSpan = isVertical ? vw : vh;
 
-        const intersectsHinge = (r: DOMRect): number => {
+        // A crossing can have zero overlap on a crease. Negative means no crossing.
+        const hingeOverlap = (r: DOMRect): number => {
           const aStart = isVertical ? r.left : r.top;
           const aEnd = isVertical ? r.right : r.bottom;
           const inViewport = isVertical
             ? r.bottom > 0 && r.top < vh
             : r.right > 0 && r.left < vw;
-          if (!inViewport) return 0;
-          return Math.max(0, Math.min(aEnd, hEnd) - Math.max(aStart, hStart));
+          if (!inViewport || aEnd <= hStart || aStart >= hEnd) return -1;
+          return Math.min(aEnd, hEnd) - Math.max(aStart, hStart);
         };
 
         // 2a. Modals / dialogs split across the hinge
@@ -181,14 +182,15 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
         for (const modal of modals) {
           if (!isVisible(modal)) continue;
           const r = modal.getBoundingClientRect();
-          const overlap = intersectsHinge(r);
           const span = isVertical ? r.width : r.height;
-          if (overlap >= 4 && span < viewportSpan * 0.92) {
+          if (hingeOverlap(r) >= (hinge.maskLength ? 4 : 0) && span < viewportSpan * 0.92) {
             issues.push({
               rule: "hinge-split-modal",
-              severity: "error",
+              severity: hinge.maskLength ? "error" : "warn",
               selector: describeSelector(modal),
-              message: `Dialog straddles the ${hinge.orientation} hinge seam (${hStart}px..${hEnd}px).`,
+              message: hinge.maskLength
+                ? `Dialog straddles the ${hinge.orientation} hinge seam (${hStart}px..${hEnd}px).`
+                : `Dialog crosses the ${hinge.orientation} crease at ${hStart}px.`,
               fixHint: isVertical
                 ? "Dock dialogs to a single segment using @media (horizontal-viewport-segments: 2) and env(viewport-segment-width 0 0)."
                 : "Place active dialogs in the upper viewing segment above env(viewport-segment-bottom 0 0) in tabletop posture.",
@@ -208,9 +210,9 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
           if (controlHits >= 5) break;
           if (!isVisible(ctrl)) continue;
           const r = ctrl.getBoundingClientRect();
-          const overlap = intersectsHinge(r);
           const span = isVertical ? r.width : r.height;
           // Ignore full-bleed containers/inputs intentionally spanning >70% of the canvas
+          const overlap = hingeOverlap(r);
           if (overlap >= 6 && span < viewportSpan * 0.7) {
             controlHits++;
             issues.push({

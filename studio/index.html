@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Hingecheck Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2317352d' d='M0 1L11 5V23L0 19ZM13 5L24 1V19L13 23Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M2 4l10 3 10-3v15l-10 3-10-3zM12 7v15"/></symbol>
+  <symbol id="table" viewBox="0 0 24 24"><path d="M5 13V4h14v9l4 6v1H1v-1l4-6h14"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5M10 10l4 11 2-5 5-2zM16 16l5 5"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" fill="currentColor"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="angle" viewBox="0 0 24 24"><path d="m16 4-13 16h18m-9 0q0-5-3-6"/></symbol>
+  <symbol id="drag" viewBox="0 0 24 24"><path d="m9 5 3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3M2 12h20M12 2v20"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 10v4m0 3v.25"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#143e33"/><path d="M6 7l9 3v16l-9-3z" fill="#d2ff81"/><path d="M17 10l9-3v16l-9 3z" fill="#fdfff4"/></svg>
+    Hingecheck <small>Studio</small>
+  </div>
+  <div class="source"><i></i><span id="host">Northbound demo</span>
+    <button class="icon" id="reload" aria-label="Reload the app" title="Reload the app"><svg><use href="#refresh"/></svg></button>
+  </div>
+  <button id="export" disabled><svg><use href="#down"/></svg>Export PNG</button>
+</header>
+<main>
+ <section class="stage" aria-label="Foldable preview">
+   <div class="devices">
+     <label class="choice">
+       <select id="device" aria-label="Device">
+        <option value="fold">Galaxy Z Fold 6</option>
+        <option value="pixel">Pixel 9 Pro Fold</option>
+        <option value="flip">Galaxy Z Flip 6</option>
+       </select>
+       <svg><use href="#arrow"/></svg>
+     </label>
+     <div class="tabs" role="group" aria-label="Posture">
+       <button data-posture="book" aria-pressed="true"><svg><use href="#book"/></svg>Book</button>
+       <button data-posture="tabletop" aria-pressed="false"><svg><use href="#table"/></svg>Tabletop</button>
+       <button data-posture="cover" aria-pressed="false"><svg><use href="#phone"/></svg>Cover</button>
+     </div>
+   </div>
+   <div id="space">
+     <div class="shadow"></div>
+     <canvas aria-label="Rotate the model with the arrow keys. Click its screen to use the app." tabindex="0" id="screen"></canvas>
+     <img id="still" alt="Chromium preview" hidden>
+     <span id="loading" role="status">Starting Chromium…</span>
+     <span id="notice" role="alert" hidden></span>
+   </div>
+   <div class="camera">
+     <button class="icon" id="plusZoom" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+     <button class="icon" id="minusZoom" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+     <button class="icon" id="resetView" title="Reset camera" aria-label="Reset camera"><svg><use href="#reset"/></svg></button>
+   </div>
+   <div class="controls">
+     <div class="dock">
+      <button class="icon" id="animate" title="Animate fold" aria-label="Animate fold"><svg><use href="#play"/></svg></button>
+      <label for="angleRange"><svg><use href="#angle"/></svg>Fold angle</label>
+      <input id="angleRange" type="range" min="45" max="180" step="1" value="128">
+      <output id="degrees" for="angleRange">128°</output>
+      <button id="flatten">Flat</button>
+     </div>
+     <p class="hint"><svg><use href="#drag"/></svg><span id="hint">Drag to rotate. Tap the screen to use the app.</span></p>
+   </div>
+ </section>
+ <aside>
+  <section class="info">
+   <div class="line"><h2>Browser viewport</h2><span class="status" id="posture">Loading</span></div>
+   <div class="line"><span class="caption">Display</span>
+    <div class="tabs model" role="group" aria-label="Screen type">
+      <button data-mode="crease" aria-pressed="true">Flexible</button>
+      <button data-mode="gap" aria-pressed="false">24px gap</button>
+    </div>
+   </div>
+   <div id="diagram" aria-label="Measured browser segments"></div>
+   <div class="line measures"><span id="dimensions"></span><button id="read" disabled aria-haspopup="dialog"><span id="segments">Browser readings</span><svg><use href="#arrow"/></svg></button></div>
+  </section>
+  <section class="inspector">
+   <div class="line"><h2>Element</h2><button id="pick" aria-pressed="false"><svg><use href="#target"/></svg><span>Pick element</span></button></div>
+   <form id="search">
+    <input id="selector" aria-label="CSS selector" spellcheck="false" placeholder="Enter a CSS selector">
+    <button type="button" id="highlight" class="icon" aria-pressed="false" aria-label="Highlight element" title="Highlight element"><svg><use href="#eye"/></svg></button>
+   </form>
+   <div class="line measures" id="bounds"></div>
+   <div class="finding" id="finding" hidden><svg><use href="#warning"/></svg><span></span></div>
+  </section>
+  <section class="editor">
+    <div class="line"><h2>CSS override</h2>
+     <div class="actions">
+       <button id="restore" class="icon" aria-label="Restore example CSS" title="Restore example CSS"><svg><use href="#reset"/></svg></button>
+       <button id="copyCss" class="icon" aria-label="Copy CSS" title="Copy CSS"><svg><use href="#copy"/></svg></button>
+     </div>
+    </div>
+    <div class="code">
+      <pre aria-hidden="true"><code id="syntax"></code></pre>
+      <textarea spellcheck="false" wrap="off" id="css" aria-label="Edit CSS overrides"></textarea>
+    </div>
+    <button id="apply" disabled>Apply CSS</button>
+    <p id="note">Changes stay in the preview.</p>
+  </section>
+ </aside>
+</main>
+<dialog id="readings" aria-labelledby="heading">
+  <div class="line"><h2 id="heading">Chromium readings</h2><form method="dialog"><button>Close</button></form></div>
+  <p id="explanation"></p>
+  <div id="values"></div>
+</dialog>
+</body>
+</html>

@@ -18,8 +18,10 @@ Audit web UIs across foldable devices, postures, and hinge seams.
 
 Usage:
   hingecheck <url> [options]
+  hingecheck --studio [url]
 
 Options:
+  --studio               Open the local 3D simulator server with a demo or a trusted URL
   --out <dir>            Output directory (default: ./hingecheck-report)
   --presets <ids>        Comma-separated preset IDs (default: all)
   --check-transition     Test live cover -> unfolded DOM continuity without reload
@@ -39,6 +41,7 @@ ${presetList}
 }
 
 interface ParsedCliArgs {
+  studio: boolean;
   url?: string;
   outDir?: string;
   presetIds?: string[];
@@ -56,6 +59,7 @@ interface ParsedCliArgs {
 
 export function parseCliArgs(argv: string[]): ParsedCliArgs {
   const parsed: ParsedCliArgs = {
+    studio: false,
     checkTransition: false,
     contactSheet: true,
     overlayHinge: true,
@@ -82,6 +86,8 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
       parsed.version = true;
     } else if (arg === "--list-presets") {
       parsed.listPresets = true;
+    } else if (arg === "--studio") {
+      parsed.studio = true;
     } else if (arg === "--check-transition") {
       parsed.checkTransition = true;
     } else if (arg === "--no-contact-sheet") {
@@ -135,6 +141,16 @@ async function main(): Promise<void> {
     for (const p of FOLDABLE_PRESETS) {
       console.log(`${p.id}\t${p.width}x${p.height}\t${p.posture}\t${p.device}`);
     }
+    return;
+  }
+  if (args.studio) {
+    const { startStudio } = await import("./studio.js");
+    const target = args.url && !args.url.includes("://") ? `http://${args.url}` : args.url;
+    const studio = await startStudio(target);
+    console.log(`Hingecheck Studio is listening at ${studio.origin}. Press Ctrl+C to stop.`);
+    const stop = () => void studio.close();
+    process.once("SIGINT", stop);
+    process.once("SIGTERM", stop);
     return;
   }
   if (!args.url) {

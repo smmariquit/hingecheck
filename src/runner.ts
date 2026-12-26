@@ -51,7 +51,7 @@ function findCachedPlaywrightChromium(): string | undefined {
   return undefined;
 }
 
-async function launchChromiumBrowser(executablePath?: string): Promise<Browser> {
+export async function launchChromiumBrowser(executablePath?: string): Promise<Browser> {
   const explicit = executablePath ?? process.env.HINGECHECK_CHROME_PATH;
   if (explicit) {
     return chromium.launch({ headless: true, executablePath: explicit });

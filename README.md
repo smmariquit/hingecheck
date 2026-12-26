@@ -6,7 +6,47 @@ A centered print button can land right on the fold. Hingecheck opens a URL in Ch
 
 ![The original ticket crosses the hinge. The fixed ticket fits in the left pane.](demo/preview.png)
 
-## Quick start
+## Hingecheck Studio
+
+![Studio shows a live train ticket crossing a flexible crease and the CSS that moves it to one pane.](demo/studio.png)
+
+From a checkout, use Node.js 20 or newer and run the following commands.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run studio
+```
+
+Open the local address printed by the CLI. Use **Pick element** to select the ticket, then switch to **24px gap**. Click **Apply CSS** to move the ticket out of the hinge. Tap the return button, unfold the device and watch the page keep your selection.
+
+To try your own app, start its dev server, then run `npm run studio -- http://localhost:3000`. An installed build with Studio also accepts `npx hingecheck --studio http://localhost:3000`. Studio uses an isolated Chromium session. Only preview sites you trust. Taps reach the real page and can submit forms. CSS overrides stay in that preview. The local server binds to the loopback interface. Stop it with Ctrl+C.
+
+### How the browser handles a fold
+
+The page has one DOM. Centering a dialog still centers it across the whole viewport. On an 884px book display, Studio can emulate a flexible crease with two 442px panes, or two 430px panes separated by a 24px gap. Open the segment count in the inspector to see the browser’s actual media queries and environment variables.
+
+```css
+main {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+@media (horizontal-viewport-segments: 2) {
+  main { width: env(viewport-segment-width 0 0); }
+}
+@media (vertical-viewport-segments: 2) {
+  main { height: env(viewport-segment-height 0 0); }
+}
+```
+
+The first segment starts at column and row zero. The first rule limits the container to the left pane. The second uses the top pane in tabletop mode. Browsers without these features keep the base layout.
+
+Chromium performs layout and captures a frame after each interaction. Three.js bends that frame around the hinge. Drag to rotate, use the wheel to scroll and click the screen to tap. WebGL 2 enables the 3D view. A flat capture is available without it. Studio samples the page on demand, so animations on the target page won’t play continuously.
+
+The angle slider controls the model. In this simulation, 180° selects continuous posture, while a bend selects folded posture. A fixed gap keeps both segments even when flat. Real hardware can choose different thresholds. See the [Device Posture specification](https://www.w3.org/TR/device-posture/) and [Chromium’s viewport segment guide](https://developer.chrome.com/blog/viewport-segments-api-shipped).
+
+## Quick start for the v1.0.0 audit CLI
 
 Use Node.js 20 or newer. Install the v1 package from GitHub Releases in your project.
 
