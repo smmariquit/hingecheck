@@ -1,0 +1,54 @@
+{
+  "name": "hingecheck",
+  "version": "0.1.0",
+  "description": "Audit web UIs across foldable devices, postures, and hinge seams using Chromium CDP and Playwright.",
+  "license": "MIT",
+  "author": "Simonee Ezekiel Mariquit",
+  "type": "module",
+  "bin": {
+    "hingecheck": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "dev": "bun src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "foldable",
+    "responsive",
+    "playwright",
+    "cdp",
+    "viewport-segments",
+    "device-posture",
+    "ui-audit",
+    "codex-skill",
+    "claude-skill",
+    "agent-skill"
+  ],
+  "dependencies": {
+    "playwright": "^1.65.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
