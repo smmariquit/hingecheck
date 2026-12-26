@@ -109,15 +109,17 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
       if (scrollWidth > targetVw + 2) {
         const all = Array.from(document.querySelectorAll("body *"));
         const culprits: { el: Element; right: number; width: number }[] = [];
+        function inLayout(el: Element) {
+          // Clipped drawing coordinates inside an SVG can exceed its viewport.
+          return !(el instanceof SVGElement && el.ownerSVGElement) &&
+            getComputedStyle(el).position !== "fixed" && isVisible(el);
+        }
         for (const el of all) {
-          if (!isVisible(el)) continue;
+          if (!inLayout(el)) continue;
           const r = el.getBoundingClientRect();
           if (r.right > targetVw + 2) {
-            const hasDeeperChild = Array.from(el.children).some((child) => {
-              if (!isVisible(child)) return false;
-              return child.getBoundingClientRect().right > targetVw + 2;
-            });
-            if (!hasDeeperChild) {
+            const parentRight = el.parentElement?.getBoundingClientRect().right ?? 0;
+            if (parentRight <= targetVw + 2 || r.right > parentRight + 2 || el.parentElement === document.body) {
               culprits.push({ el, right: r.right, width: r.width });
             }
           }

@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { type Browser, chromium } from "playwright";
+import { type Browser, type CDPSession, type Page, chromium } from "playwright";
 import { renderContactSheet } from "./contact-sheet.js";
 import { runDomAudit } from "./dom-audit.js";
 import { applyFoldableEmulation, injectHingeOverlay, removeHingeOverlay } from "./emulate.js";
@@ -14,6 +14,12 @@ import type {
   PresetAuditResult,
   TransitionAuditResult,
 } from "./types.js";
+
+async function captureViewport(session: CDPSession, file: string): Promise<void> {
+  // Playwright's screenshot resets the display feature before capturing the page.
+  const { data } = await session.send("Page.captureScreenshot", { format: "png" });
+  await writeFile(file, Buffer.from(data, "base64"));
+}
 
 function findCachedPlaywrightChromium(): string | undefined {
   const roots = [
@@ -83,11 +89,27 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
   const overlayHinge = options.overlayHinge ?? true;
   const makeContactSheet = options.contactSheet ?? true;
 
+  async function navigate(page: Page): Promise<void> {
+    const response = await page.goto(options.url, { waitUntil: "load", timeout: timeoutMs });
+    if (response && !response.ok()) {
+      throw new Error(`Navigation failed with HTTP ${response.status()} ${response.statusText()}`);
+    }
+    await page.evaluate(() => {
+      // The first Device Posture read subscribes to Chromium's asynchronous update.
+      void (navigator as Navigator & { devicePosture?: { type: string } }).devicePosture?.type;
+    });
+    if (waitMs > 0) await page.waitForTimeout(waitMs);
+  }
+
   const browser = await launchChromiumBrowser(options.executablePath);
   try {
     const results: PresetAuditResult[] = [];
 
-    for (const preset of presets) {
+    const book = FOLDABLE_PRESETS.find((p) => p.id === "z-fold-book")!;
+    const needsBaseline = options.checkTransition && !presets.includes(book);
+    const freshKeys = new Set<string>();
+
+    for (const preset of needsBaseline ? [...presets, book] : presets) {
       const started = Date.now();
       const context = await browser.newContext({
         viewport: { width: preset.width, height: preset.height },
@@ -99,18 +121,18 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
       try {
         const page = await context.newPage();
         const emu = await applyFoldableEmulation(page, preset);
-        await page.goto(options.url, { waitUntil: "load", timeout: timeoutMs });
-        if (waitMs > 0) {
-          await page.waitForTimeout(waitMs);
-        }
-
+        await navigate(page);
         const domResult = await runDomAudit(page, preset);
+        if (preset === book && options.checkTransition) {
+          for (const issue of domResult.issues) freshKeys.add(`${issue.rule}::${issue.selector}`);
+          if (needsBaseline) continue;
+        }
 
         if (overlayHinge && preset.hinge) {
           await injectHingeOverlay(page, preset);
         }
         const screenshotPath = path.join(shotsDir, `${preset.id}.png`);
-        await page.screenshot({ path: screenshotPath, fullPage: false });
+        await captureViewport(emu.cdpSession, screenshotPath);
         if (overlayHinge && preset.hinge) {
           await removeHingeOverlay(page);
         }
@@ -134,7 +156,6 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
     let transition: TransitionAuditResult | undefined;
     if (options.checkTransition) {
       const cover = FOLDABLE_PRESETS.find((p) => p.id === "z-fold-cover")!;
-      const book = FOLDABLE_PRESETS.find((p) => p.id === "z-fold-book")!;
       const context = await browser.newContext({
         viewport: { width: cover.width, height: cover.height },
         deviceScaleFactor: cover.deviceScaleFactor,
@@ -144,18 +165,13 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
       try {
         const page = await context.newPage();
         const emu = await applyFoldableEmulation(page, cover);
-        await page.goto(options.url, { waitUntil: "load", timeout: timeoutMs });
-        if (waitMs > 0) await page.waitForTimeout(waitMs);
+        await navigate(page);
 
         // Unfold live on the same DOM without reloading
         await applyFoldableEmulation(page, book, emu.cdpSession);
         await page.waitForTimeout(Math.max(200, waitMs));
 
         const afterUnfold = await runDomAudit(page, book);
-        const freshBook = results.find((r) => r.preset.id === "z-fold-book");
-        const freshKeys = new Set(
-          (freshBook?.issues ?? []).map((i) => `${i.rule}::${i.selector}`),
-        );
         const transitionOnly = afterUnfold.issues
           .filter((i) => !freshKeys.has(`${i.rule}::${i.selector}`))
           .map((i) => ({
@@ -166,7 +182,7 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
 
         const transitionShot = path.join(shotsDir, "transition-unfold.png");
         if (overlayHinge && book.hinge) await injectHingeOverlay(page, book);
-        await page.screenshot({ path: transitionShot, fullPage: false });
+        await captureViewport(emu.cdpSession, transitionShot);
 
         transition = {
           fromPresetId: cover.id,

@@ -25,6 +25,16 @@ describe("foldable presets", () => {
 });
 
 describe("parseCliArgs", () => {
+  it.each([
+    ["--out", "--json"],
+    ["--presets", ",,"],
+    ["--wait", "-1"],
+    ["--timeout", "oops"],
+    ["--wait", "Infinity"],
+  ])("rejects invalid %s values like %s", (flag, arg) => {
+    expect(() => parseCliArgs([flag, arg])).toThrow(flag);
+  });
+
   it("parses positional URL and flags cleanly", () => {
     const args = parseCliArgs([
       "http://localhost:4321",

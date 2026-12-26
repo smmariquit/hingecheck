@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Hingecheck | Foldable layout demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto; padding:0 5vw 2rem; max-width:1500px; font:16px/1.45 Arial,sans-serif; color:#15352d; background:#fcfaf2}
+header, nav, figcaption, footer {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {padding:20px 0; border-bottom:1px solid #b7c0ac}
+strong {font-size:24px;letter-spacing:-1px}
+strong:before {content:""; display:inline-block; width:24px; height:22px; background:linear-gradient(90deg,#15352d 44%,transparent 44% 56%,#15352d 56%);clip-path:polygon(0 0,50% 17%,100% 0,100% 83%,50% 100%,0 83%);vertical-align:-2px;margin-right:9px}
+a {color:inherit; text-underline-offset:4px}
+main {display:grid;grid-template-columns: 30% 1fr; gap:4vw;align-items:center; margin:5vh 0}
+h1 {font:normal clamp(36px,4.5vw,74px)/1 Georgia,serif;letter-spacing:-.05em;margin:0}
+p {max-width:38ch; margin:22px 0}
+nav {flex-wrap:wrap;justify-content:start;gap:7px}
+button {font:inherit; font-size:15px; background:none; color:inherit; border:1px solid #a4af9e;border-radius:24px;padding:9px 15px;cursor:pointer}
+button:hover {background:#e4edcf}
+[aria-pressed=true], [aria-pressed=true]:hover {background:#15352d;color:#e2fb98}
+#detail {min-height:5.6em; margin-bottom:0}
+section {display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;min-width:0}
+figure {margin:0;min-width:0}
+figcaption {margin-bottom:12px;font-weight:bold}
+img {display:block; width:100%;height:min(61vh,40vw);object-fit:contain;background:#e6ebdd;border-radius:14px}
+span {font:13px monospace; padding:4px 9px;border-radius:4px;background:#d3f077}
+#issue {background:#ffd4b8}
+footer {border-top:1px solid #b7c0ac;padding-top:18px;flex-wrap:wrap;font:14px monospace}
+@media(max-width:850px){
+ main {grid-template-columns:1fr; margin:24px 0;gap:15px}
+ p {margin:12px 0;max-width:60ch}
+ #detail {min-height:0}
+ button {font-size:14px;padding:7px 12px}
+ img {height:56vw}
+ figcaption {flex-wrap:wrap;gap:4px;font-size:14px}
+ footer {font-size:13px}
+}
+</style>
+<header><strong>hingecheck</strong><a href="https://github.com/smmariquit/hingecheck">View on GitHub</a></header>
+<main>
+<div>
+<h1>Where does the fold land?</h1>
+<p>Compare the same train ticket before and after a CSS fix. The red band marks the simulated hinge.</p>
+<nav aria-label="Display preset"></nav>
+<p id="detail" aria-live="polite"></p>
+</div>
+<section>
+<figure><figcaption>Before <span id="issue"></span></figcaption><img id="before" alt="Original ticket layout"></figure>
+<figure><figcaption>After <span>Pass</span></figcaption><img id="fixed" alt="Corrected ticket layout"></figure>
+</section>
+</main>
+<footer><div id="size"></div><a href="shots/before.png">Original audit</a><a href="shots/fixed.png">Fixed audit</a><a href="ticket.html?fixed">Try the ticket</a></footer>
+<script>
+const presets = [
+  ['Book','z-fold-book','884 × 1104','Split dialog','The crease cuts through the print button. Docking the ticket in the left pane keeps the whole button in reach.'],
+  ['Cover','z-fold-cover','344 × 882','Overflow','The 390px ticket exceeds the cover by 46px. A fluid width leaves room on both sides.'],
+  ['Tabletop','z-fold-tabletop','884 × 1104','Split dialog','The fold runs through the route. The corrected layout uses the height of the top pane.'],
+  ['Pixel Fold','pixel-fold-book','1038 × 1080','Split dialog','A wider screen still splits a centered ticket. The left pane fits the ticket and its print button.'],
+  ['Flip','z-flip-flex','360 × 840','Split dialog','The horizontal fold divides the ticket. Compact spacing keeps it inside the top pane.'],
+  ['Flip cover','z-flip-cover','360 × 374','Overflow','The ticket exceeds the cover by 30px. Fluid width and smaller margins keep the details visible.']
+]
+const nav = document.querySelector('nav')
+for (const [label, id, size, issue, detail] of presets) {
+  const button = document.createElement('button')
+  button.textContent = label
+  button.onclick = () => {
+    for (const b of nav.children) b.setAttribute('aria-pressed', String(b === button))
+    for (const state of ['before','fixed']) {
+      const img = document.getElementById(state)
+      img.src = 'shots/' + state + '-' + id + '.png'
+      img.alt = label + ' ticket, ' + (state === 'before' ? issue : 'fixed')
+    }
+    document.getElementById('size').textContent = id + ' / ' + size + ' CSS px'
+    document.getElementById('detail').textContent = detail
+    document.getElementById('issue').textContent = issue
+  }
+  nav.append(button)
+}
+nav.firstChild.click()
+</script>
+</html>

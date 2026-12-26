@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northbound ticket example</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; background:#17372e; color:#142e25; font:16px Arial,sans-serif}
+main {display:grid; place-items:center; height:100dvh}
+svg {position:fixed; inset:0; width:100%;height:100%;z-index:-1}
+article {width:390px; background:#fff9e9; border-radius:18px; box-shadow:0 20px 70px #071c1780}
+header, section, footer {padding:24px}
+header {display:flex;align-items:center; justify-content:space-between; background:#d3f077; border-radius:18px 18px 0 0}
+strong {font:bold italic 26px Georgia,serif; letter-spacing:-1px}
+small {font: bold 13px monospace}
+h1 {font:normal 44px/1 Georgia,serif; margin:0 0 22px; letter-spacing:-1.6px}
+dl {display:flex;justify-content:space-between; margin:0}
+dt {font-size:14px;color:#496357}
+dd {margin:4px 0 0; font:bold 21px monospace}
+footer {border-top:2px dashed #bdc3ae; text-align:center}
+button {background:#17372e;color:white; font:bold 17px Arial; border:none; border-radius:9px; padding:15px 26px;cursor:pointer}
+.fixed article {width:min(390px, 92%)}
+@media (horizontal-viewport-segments: 2) {
+  .fixed main {width:env(viewport-segment-width 0 0)}
+}
+@media (vertical-viewport-segments: 2) {
+  .fixed main {height:env(viewport-segment-height 0 0)}
+}
+@media (max-height:420px), (vertical-viewport-segments: 2) and (max-height:900px) {
+  .fixed :is(header, section, footer) {padding:16px}
+  .fixed h1 {font-size:36px; margin-bottom:14px}
+}
+</style>
+<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="800" height="1000" fill="#82b4a1"/>
+  <circle cx="585" cy="210" r="102" fill="#ffdc92"/>
+  <path fill="#537f6e" d="M0 160 140 284 220 237 495 421 800 220V1000H0Z"/>
+  <path fill="#335f50" d="M0 460 222 349 310 412 610 299 800 382V1000H0Z"/>
+  <path fill="#aac8a9" d="M0 525H800V930H0Z"/>
+  <path fill="#214c3c" d="M0 465Q380 580 620 584L270 616 0 600ZM800 530 460 662 800 718Z"/>
+  <path fill="#15392e" d="M0 568Q280 810 800 758V1000H0Z"/>
+  <path stroke="#e1dbad" fill="none" stroke-width="6" d="M-10 686Q200 890 810 805M-10 715Q200 940 810 812"/>
+</svg>
+<main>
+<article id="ticket" role="dialog" aria-labelledby="route">
+<header><strong>Northbound</strong><small>TRAIN 04</small></header>
+<section>
+<h1 id="route">Manila to<br>Los Baños</h1>
+<dl><div><dt>Departure</dt><dd>08:10</dd></div><div><dt>Coach</dt><dd>03</dd></div><div><dt>Seat</dt><dd>14A</dd></div></dl>
+</section>
+<footer><button type="button" onclick="window.print()">Print ticket</button></footer>
+</article>
+</main>
+<script>document.body.classList.toggle('fixed', location.search === '?fixed')</script>
+</html>

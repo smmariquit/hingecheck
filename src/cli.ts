@@ -1,9 +1,12 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { FOLDABLE_PRESETS } from "./presets.js";
 import { formatTerminalSummary } from "./report.js";
 import { auditFoldables } from "./runner.js";
 
-const VERSION = "0.1.0";
+const VERSION: string = createRequire(import.meta.url)("../package.json").version;
 
 function printHelp(): void {
   const presetList = FOLDABLE_PRESETS.map(
@@ -24,7 +27,7 @@ Options:
   --no-hinge-overlay     Omit visual dashed hinge seam overlay on screenshots
   --wait <ms>            Extra settle wait after page load in ms (default: 250)
   --timeout <ms>         Navigation timeout in ms (default: 30000)
-  --fail-on <level>      Exit code 1 on "error", "warn", or "none" (default: error)
+  --fail-on <level>      Failure threshold: error (default), warn, or none
   --json                 Print JSON report to stdout
   --list-presets         List built-in foldable presets and exit
   -h, --help             Show this help
@@ -63,6 +66,14 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     listPresets: false,
   };
 
+  function value(i: number): string {
+    const val = argv[i + 1];
+    if (!val?.trim() || val.startsWith("-")) {
+      throw new Error(`Expected a value for ${argv[i]}.`);
+    }
+    return val;
+  }
+
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "-h" || arg === "--help") {
@@ -80,14 +91,18 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     } else if (arg === "--json") {
       parsed.json = true;
     } else if (arg === "--out") {
-      parsed.outDir = argv[++i];
+      parsed.outDir = value(i++);
     } else if (arg === "--presets") {
-      const val = argv[++i] ?? "";
+      const val = value(i++);
       parsed.presetIds = val.split(",").map((s) => s.trim()).filter(Boolean);
-    } else if (arg === "--wait") {
-      parsed.waitMs = Number(argv[++i]);
-    } else if (arg === "--timeout") {
-      parsed.timeoutMs = Number(argv[++i]);
+      if (!parsed.presetIds.length) throw new Error("Expected preset IDs for --presets.");
+    } else if (arg === "--wait" || arg === "--timeout") {
+      const ms = Number(value(i++));
+      if (!Number.isInteger(ms) || ms < 0 || ms > 2_147_483_647) {
+        throw new Error(`Invalid ${arg} value. Expected milliseconds from 0 to 2147483647.`);
+      }
+      if (arg === "--wait") parsed.waitMs = ms;
+      else parsed.timeoutMs = ms;
     } else if (arg === "--fail-on") {
       const val = argv[++i];
       if (val !== "error" && val !== "warn" && val !== "none") {
@@ -158,13 +173,7 @@ async function main(): Promise<void> {
   }
 }
 
-const isDirectRun =
-  process.argv[1] &&
-  (process.argv[1].endsWith("/cli.js") ||
-    process.argv[1].endsWith("/cli.ts") ||
-    process.argv[1].endsWith("/hingecheck"));
-
-if (isDirectRun) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err: unknown) => {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`hingecheck error: ${message}`);

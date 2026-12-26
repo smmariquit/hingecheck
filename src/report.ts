@@ -49,7 +49,7 @@ export function formatMarkdownReport(report: AuditReport): string {
     );
     lines.push("");
     if (report.transition.issues.length === 0) {
-      lines.push(`- Clean live resize without reload; no residual overflow or stuck layout state.`);
+      lines.push(`- Unfolding introduced no additional issues compared with a fresh load.`);
     } else {
       for (const iss of report.transition.issues) {
         const tag = iss.severity === "error" ? "ERROR" : "WARN";

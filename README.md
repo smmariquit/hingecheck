@@ -1,22 +1,33 @@
 # hingecheck
 
-Audit web UIs across foldable devices, postures, and physical hinge seams from the command line or any coding agent.
+A centered print button can land right on the fold. Hingecheck opens a URL in Chromium, tests six foldable layouts and points to the CSS selectors that need attention.
 
-Most responsive checks test a 1440px laptop and a 390px phone. Foldables fail in the spaces between: **344px** outer cover displays (Galaxy Z Fold closed), **884x1104** and **1038x1080** near-square inner displays with a physical center crease, half-folded **tabletop (Flex)** postures, and **360x374** outer cover windows (Galaxy Z Flip).
+[Watch the 18-second demo](https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-demo.mp4) | [Download the interactive demo](https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-demo.zip) | [View all six screenshots](demo/shots/before.png)
 
-`hingecheck` drives Playwright + Chromium DevTools Protocol (`Emulation.setDeviceMetricsOverride` `displayFeature` and `Emulation.setDevicePostureOverride`) to emulate real W3C **Viewport Segments** and **Device Posture** signals, run deterministic DOM layout checks, and render a single annotated contact sheet PNG.
+![The original ticket crosses the hinge. The fixed ticket fits in the left pane.](demo/preview.png)
 
 ## Quick start
 
-```bash
-npx hingecheck http://localhost:3000
+Use Node.js 20 or newer. Install the v1 package from GitHub Releases in your project.
+
+```sh
+npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-1.0.0.tgz
+npx playwright install chromium
+npx hingecheck http://localhost:3000 --check-transition
 ```
 
-Test live cover-to-inner unfolding without a page reload:
+Open `hingecheck-report/contact-sheet.png` to compare layouts. Read `report.md` for the selectors and suggested fixes. The transition check unfolds the page without reloading it.
 
-```bash
-npx hingecheck http://localhost:3000 --check-transition --out ./hingecheck-report
+## Reproduce the demo
+
+Unzip the demo and open `demo/index.html` to compare the screenshots offline. To audit the ticket yourself, serve the demo folder from the repository root with `python3 -m http.server 4178 --bind 127.0.0.1 --directory demo`. Run these commands from the project where you installed Hingecheck.
+
+```sh
+npx hingecheck 'http://127.0.0.1:4178/ticket.html?before' --out before --fail-on none
+npx hingecheck 'http://127.0.0.1:4178/ticket.html?fixed' --out fixed --fail-on warn
 ```
+
+The original ticket exceeds the narrowest cover by 46px. The simulated hinge cuts through the print button on both book layouts. A fluid width and viewport segment CSS clear all seven errors and both warnings. [Compare the fixed audit](demo/shots/fixed.png).
 
 ## Install as an AI coding skill
 
@@ -41,7 +52,7 @@ Or copy [`SKILL.md`](./SKILL.md) into `.agents/skills/hingecheck/SKILL.md` or `.
 
 ## Rules checked
 
-- **`horizontal-overflow`** (`error`): Document `scrollWidth` exceeds viewport width; pinpoints the deepest overflowing DOM selectors and pixel delta.
+- **`horizontal-overflow`** (`error`): Document `scrollWidth` exceeds viewport width; identifies overflowing containers and pixel delta.
 - **`hinge-split-modal`** (`error`): Open `<dialog>` or `[role="dialog"]` centered across the vertical or horizontal hinge seam instead of docking to one segment.
 - **`hinge-occluded-control`** (`warn`): Interactive buttons, links, tabs, or inputs overlapping the physical fold dead zone (ignoring intentional full-bleed bars).
 - **`clipped-fixed-chrome`** (`warn`): `position: fixed` or `sticky` bars consuming over 38% of the viewing pane height on compact or tabletop postures.
@@ -69,7 +80,7 @@ hingecheck <url> [options]
   --no-hinge-overlay     Omit visual dashed hinge seam overlay on screenshots
   --wait <ms>            Extra settle wait after page load in ms (default: 250)
   --timeout <ms>         Navigation timeout in ms (default: 30000)
-  --fail-on <level>      Exit code 1 on "error", "warn", or "none" (default: error)
+  --fail-on <level>      Fail on errors (default), warnings too (warn), or neither (none)
   --json                 Print JSON report to stdout
   --list-presets         List built-in foldable presets and exit
 ```
@@ -89,9 +100,19 @@ const report = await auditFoldables({
 console.log(report.summary);
 ```
 
-## What emulation covers vs physical hardware
+## Limits
 
-`hingecheck` uses real Chromium CDP display features (Viewport Segments API in Chromium 138+ and Device Posture API in Chromium 132+). It accurately catches CSS geometry, hinge collisions, breakpoint gaps, and resize continuity bugs. It does not simulate optical crease glare, OEM browser toolbars (such as Samsung Internet's bottom bar or One UI taskbar), or physical thumb reachability. For final hardware sign-off without buying a device, pair `hingecheck` with Samsung Remote Test Lab or Android Studio's foldable AVD (`adb emu fold` / `adb emu posture`).
+The presets model CSS geometry in Chromium. The 24px hinge bands are synthetic stress tests. A warning means a control overlaps that band. Real creases vary by device. Check glare, browser toolbars and reach on hardware before release.
+
+## Development
+
+```sh
+npm ci
+npx playwright install chromium
+npm run typecheck
+npm run build
+npm test
+```
 
 ## License
 

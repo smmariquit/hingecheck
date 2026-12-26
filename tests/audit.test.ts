@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -52,6 +52,7 @@ const BROKEN_HTML = `<!doctype html>
 </head>
 <body>
   <header class="sticky-giant">Tall Fixed Header</header>
+  <svg width="40" height="40" style="overflow:hidden"><rect width="900" height="40"/></svg>
   <div class="fixed-380">Hardcoded 380px card that overflows 344px Z Fold cover</div>
   <p class="prose">
     This long single-column paragraph has no max-width constraint, so when a user unfolds a Galaxy Z Fold or Pixel Fold inner display it stretches edge-to-edge across nearly a thousand CSS pixels and becomes tiring to read across multiple lines of text.
@@ -118,8 +119,13 @@ describe("auditFoldables end-to-end", () => {
   beforeAll(async () => {
     tmpDir = await mkdtemp(path.join(os.tmpdir(), "hingecheck-test-"));
     server = http.createServer((req, res) => {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      if (req.url === "/clean") {
+      res.writeHead(req.url === "/missing" ? 404 : 200, { "content-type": "text/html; charset=utf-8" });
+      if (req.url === "/segments" || req.url === "/reference") {
+        const media = req.url === "/segments" ? "(horizontal-viewport-segments: 2)" : "all";
+        res.end(`<meta name="viewport" content="width=device-width"><style>
+          body { background: red } @media ${media} { body { background: green } }
+        </style>`);
+      } else if (req.url === "/clean") {
         res.end(CLEAN_HTML);
       } else {
         res.end(BROKEN_HTML);
@@ -139,6 +145,44 @@ describe("auditFoldables end-to-end", () => {
     if (tmpDir) await rm(tmpDir, { recursive: true, force: true });
   });
 
+  it("keeps viewport segments active while capturing screenshots", async () => {
+    async function capture(name: string) {
+      const report = await auditFoldables({
+        url: `${baseUrl}/${name}`,
+        outDir: path.join(tmpDir, name),
+        presetIds: ["z-fold-book"],
+        contactSheet: false,
+        waitMs: 100,
+      });
+      const result = report.results[0]!;
+      expect(result.signals.segmentCount).toBe(2);
+      return readFile(result.screenshotPath);
+    }
+    const segmented = await capture("segments");
+    expect(segmented.equals(await capture("reference"))).toBe(true);
+  }, 45_000);
+
+  it("rejects an HTTP error page instead of reporting a clean audit", async () => {
+    await expect(auditFoldables({
+      url: `${baseUrl}/missing`,
+      outDir: path.join(tmpDir, "missing"),
+      presetIds: ["z-fold-cover"],
+    })).rejects.toThrow(/HTTP 404/);
+  }, 15_000);
+
+  it("excludes existing book issues from filtered transition checks", async () => {
+    const report = await auditFoldables({
+      url: `${baseUrl}/broken`,
+      outDir: path.join(tmpDir, "filtered"),
+      presetIds: ["z-fold-cover"],
+      checkTransition: true,
+      contactSheet: false,
+      waitMs: 50,
+    });
+    expect(report.results.map((r) => r.preset.id)).toEqual(["z-fold-cover"]);
+    expect(report.transition?.issues).toHaveLength(0);
+  }, 45_000);
+
   it("detects cover overflow, hinge-split modal, hinge-occluded button, sticky chrome, and overwide prose", async () => {
     const outDir = path.join(tmpDir, "broken");
     const report = await auditFoldables({
@@ -150,6 +194,7 @@ describe("auditFoldables end-to-end", () => {
 
     const cover = report.results.find((r) => r.preset.id === "z-fold-cover")!;
     expect(cover.issues.some((i) => i.rule === "horizontal-overflow")).toBe(true);
+    expect(cover.issues.some((i) => i.selector.includes("rect"))).toBe(false);
 
     const book = report.results.find((r) => r.preset.id === "z-fold-book")!;
     expect(book.issues.some((i) => i.rule === "hinge-split-modal")).toBe(true);

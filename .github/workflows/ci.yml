@@ -19,3 +19,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: Smoke test the release package
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke"
+          npm init -y > /dev/null
+          npm install --no-save ../hingecheck-*.tgz
+          ./node_modules/.bin/hingecheck --version
+          ./node_modules/.bin/hingecheck --list-presets

@@ -5,6 +5,9 @@ description: Audit and fix web UIs across foldable devices, narrow cover screens
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.0.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+
+
 Standard responsive testing checks a 1440px desktop and a 390px phone, leaving three foldable blind spots untested:
 1. **344px ultra-narrow cover screens** (Galaxy Z Fold closed) where 375px assumptions cause horizontal overflow and clipped toolbars.
 2. **884px-1038px near-square unfolded screens** (Galaxy Z Fold and Pixel Fold open) where centered dialogs, primary buttons, and split panes straddle the physical hinge crease.
