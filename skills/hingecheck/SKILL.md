@@ -5,7 +5,7 @@ description: Audit and fix web UIs across foldable devices, narrow cover screens
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
-Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.2.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
 
 
 Run `npx --no-install hingecheck <url> --check-transition` to audit any local or live web UI across 6 foldable postures (Galaxy Z Fold cover, Z Fold inner book, Pixel 9 Pro Fold inner, Z Fold tabletop, Z Flip Flex tabletop, and Z Flip cover window).
@@ -15,6 +15,8 @@ Run `npx --no-install hingecheck <url> --check-transition` to audit any local or
 3. Inspect `./hingecheck-report/contact-sheet.png` visually to spot awkward single-column stretching or crease collisions.
 4. Fix issues using fluid CSS (`min(100%, ...)`, `minmax(0, 1fr)`, `max-width: 65ch`) paired with `@media (horizontal-viewport-segments: 2)`, `@media (vertical-viewport-segments: 2)`, `env(viewport-segment-*)`, and `@media (max-height: 480px)` fallbacks.
 5. Re-run `npx --no-install hingecheck <url> --check-transition` and verify all postures pass.
+
+For iPhone Duo, use `--presets iphone-duo --check-transition` to check ten WebKit viewport sizes and a 382px to 951px resize. These are Chromium CSS measurements. Verify Safari behavior separately.
 
 ## Inspect a Studio snapshot
 

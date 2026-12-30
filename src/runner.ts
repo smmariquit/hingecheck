@@ -105,7 +105,8 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
   try {
     const results: PresetAuditResult[] = [];
 
-    const book = FOLDABLE_PRESETS.find((p) => p.id === "z-fold-book")!;
+    const duoOnly = presets.every((p) => p.device === "iPhone Duo");
+    const book = FOLDABLE_PRESETS.find((p) => p.id === (duoOnly ? "iphone-duo-inner-landscape" : "z-fold-book"))!;
     const needsBaseline = options.checkTransition && !presets.includes(book);
     const freshKeys = new Set<string>();
 
@@ -155,7 +156,7 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
 
     let transition: TransitionAuditResult | undefined;
     if (options.checkTransition) {
-      const cover = FOLDABLE_PRESETS.find((p) => p.id === "z-fold-cover")!;
+      const cover = FOLDABLE_PRESETS.find((p) => p.id === (duoOnly ? "iphone-duo-cover" : "z-fold-cover"))!;
       const context = await browser.newContext({
         viewport: { width: cover.width, height: cover.height },
         deviceScaleFactor: cover.deviceScaleFactor,

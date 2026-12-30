@@ -4,7 +4,7 @@ import { FOLDABLE_PRESETS, resolvePresets } from "../src/presets.js";
 
 describe("foldable presets", () => {
   it("exposes all 6 canonical foldable postures", () => {
-    expect(FOLDABLE_PRESETS.map((p) => p.id)).toEqual([
+    expect(resolvePresets().map((p) => p.id)).toEqual([
       "z-fold-cover",
       "z-fold-book",
       "pixel-fold-book",
@@ -12,6 +12,16 @@ describe("foldable presets", () => {
       "z-flip-flex",
       "z-flip-cover",
     ]);
+  });
+
+  it("keeps all ten iPhone Duo window sizes available without changing default audits", () => {
+    const duo = resolvePresets(["iphone-duo", "iphone-duo-cover"]);
+    expect(duo.map((p) => [p.width, p.height])).toEqual([
+      [382, 580], [382, 618], [594, 368], [594, 406], [669, 867],
+      [669, 902], [951, 585], [951, 620], [385, 571], [385, 609],
+    ]);
+    expect(FOLDABLE_PRESETS).toHaveLength(16);
+    expect(duo.every(p => !p.hinge && p.posture === "continuous")).toBe(true);
   });
 
   it("filters presets by ID and rejects unknown IDs", () => {

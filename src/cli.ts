@@ -25,8 +25,8 @@ Options:
   --demo <before|fixed>  Audit the bundled ticket offline
   --studio               Open the local 3D simulator server with a demo or a trusted URL
   --out <dir>            Output directory (default: ./hingecheck-report)
-  --presets <ids>        Comma-separated preset IDs (default: all)
-  --check-transition     Test live cover -> unfolded DOM continuity without reload
+  --presets <ids>        Comma-separated preset IDs (default: six, iphone-duo: ten sizes)
+  --check-transition     Unfold live using the Duo for Duo-only runs or the Z Fold otherwise
   --no-contact-sheet     Skip rendering contact-sheet.png
   --no-hinge-overlay     Omit visual dashed hinge seam overlay on screenshots
   --wait <ms>            Extra settle wait after page load in ms (default: 250)

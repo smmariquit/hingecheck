@@ -5,7 +5,7 @@ import type { FoldablePreset } from "./types.js";
  * Covers ultra-narrow outer screens, near-square book postures with vertical hinges,
  * half-folded tabletop (Flex) postures with horizontal hinges, and compact cover windows.
  */
-export const FOLDABLE_PRESETS: readonly FoldablePreset[] = [
+const DEFAULT_PRESETS: readonly FoldablePreset[] = [
   {
     id: "z-fold-cover",
     name: "Galaxy Z Fold Cover",
@@ -88,15 +88,44 @@ export const FOLDABLE_PRESETS: readonly FoldablePreset[] = [
   },
 ];
 
+// Safari 27.1 CSS pixels with the tab bar expanded and collapsed.
+// https://webkit.org/blog/18486/webkit-features-for-safari-27-1/
+const duoWindows = [
+  ["cover", "Outer portrait", 382, 580, 618],
+  ["cover-landscape", "Outer landscape", 594, 368, 406],
+  ["inner-portrait", "Inner portrait", 669, 867, 902],
+  ["inner-landscape", "Inner landscape", 951, 585, 620],
+  ["split", "Split window", 385, 571, 609],
+] as const;
+
+const duo = duoWindows.flatMap(([id, name, width, small, large]) =>
+  [small, large].map((height): FoldablePreset => ({
+    id: `iphone-duo-${id}${height === large ? "-large" : ""}`,
+    name: `iPhone Duo ${name}`,
+    device: "iPhone Duo",
+    width,
+    height,
+    deviceScaleFactor: 1,
+    posture: "continuous",
+    notes: `Chromium CSS viewport with Safari's tab bar ${height === large ? "collapsed" : "expanded"}.`,
+  })),
+);
+
+export const FOLDABLE_PRESETS: readonly FoldablePreset[] = [...DEFAULT_PRESETS, ...duo];
+
 export function resolvePresets(presetIds?: string[]): FoldablePreset[] {
   if (!presetIds || presetIds.length === 0) {
-    return [...FOLDABLE_PRESETS];
+    return [...DEFAULT_PRESETS];
   }
   const byId = new Map(FOLDABLE_PRESETS.map((p) => [p.id, p]));
   const out: FoldablePreset[] = [];
   for (const raw of presetIds) {
     const id = raw.trim().toLowerCase();
     if (!id) continue;
+    if (id === "iphone-duo") {
+      out.push(...duo);
+      continue;
+    }
     const match = byId.get(id);
     if (!match) {
       const valid = FOLDABLE_PRESETS.map((p) => p.id).join(", ");
@@ -104,5 +133,5 @@ export function resolvePresets(presetIds?: string[]): FoldablePreset[] {
     }
     out.push(match);
   }
-  return out;
+  return [...new Set(out)];
 }

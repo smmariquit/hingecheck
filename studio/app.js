@@ -18,6 +18,13 @@ const views = {
   flip: { tabletop: "z-flip-flex", cover: "z-flip-cover" },
 };
 
+const duoSize = $("duoSize");
+for (const preset of presets.values()) {
+  if (preset.device !== "iPhone Duo") continue;
+  const label = preset.name.replace("iPhone Duo ", "") + " " + preset.width + "×" + preset.height;
+  duoSize.add(new Option(label, preset.id));
+}
+
 let phone;
 try {
   phone = createPhone(canvas);
@@ -40,7 +47,7 @@ let noticeTimer,
   frame,
   busy = false,
   pending;
-const current = () => presets.get(views[device.value][posture]);
+const current = () => presets.get(device.value === "duo" ? duoSize.value : views[device.value][posture]);
 function mode() {
   if (!current().hinge) return "flat";
   if (angle === 180) return model === "gap" ? "flat-gap" : "flat";
@@ -296,7 +303,10 @@ function stop() {
 
 function selectPosture(next) {
   stop();
-  const options = views[device.value];
+  const duo = device.value === "duo";
+  $("duoWindow").hidden = !duo;
+  postures[0].parentElement.hidden = duo;
+  const options = views[device.value] ?? { cover: duoSize.value };
   posture = options[next] ? next : Object.keys(options)[0];
   for (const b of postures) {
     b.disabled = !options[b.dataset.posture];
@@ -311,7 +321,7 @@ function selectPosture(next) {
   phone?.reset();
   refresh();
 }
-device.onchange = () => selectPosture(posture);
+duoSize.onchange = device.onchange = () => selectPosture(posture);
 postures.forEach((b) => (b.onclick = () => selectPosture(b.dataset.posture)));
 modes.forEach(
   (b) =>

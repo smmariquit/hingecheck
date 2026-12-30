@@ -5,7 +5,7 @@ description: Audit and fix web UIs across foldable devices, narrow cover screens
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
-Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.2.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
 
 
 Standard responsive testing checks a 1440px desktop and a 390px phone, leaving three foldable blind spots untested:
@@ -93,6 +93,8 @@ Unpin or compact sticky headers and bottom bars when vertical height is constrai
 ## 4. Re-run to verify
 
 Re-run `npx --no-install hingecheck <url> --check-transition` after your edits and confirm zero errors and a clean `contact-sheet.png`. Note that Firefox and Safari do not yet expose `viewport-segments` or `device-posture`, so base layouts at `344px` and `884px` must remain clean even when segment media queries do not match.
+
+For iPhone Duo, use `--presets iphone-duo --check-transition` to check ten WebKit viewport sizes and a 382px to 951px resize. These are Chromium CSS measurements. Verify Safari behavior separately.
 
 ## Inspect a Studio snapshot
 

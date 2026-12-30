@@ -98,6 +98,15 @@ describe("Studio server", () => {
       expect(await page.innerText("#finding")).toContain("hides 24px");
       await page.setViewportSize({ width: 390, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      await page.selectOption("#device", "duo");
+      await idle();
+      expect(await page.locator("#duoSize option").count()).toBe(10);
+      await page.selectOption("#duoSize", "iphone-duo-inner-landscape-large");
+      await idle();
+      expect(await page.innerText("#dimensions")).toContain("951 × 620");
+      expect(await page.isDisabled("#angleRange")).toBe(true);
+      await page.setViewportSize({ width: 320, height: 740 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       expect(errors).toEqual([]);
     } finally {
       await browser.close();
