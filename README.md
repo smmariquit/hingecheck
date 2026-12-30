@@ -2,7 +2,7 @@
 
 A centered print button can land right on the fold. Hingecheck opens a URL in Chromium, tests six foldable layouts and points to the CSS selectors that need attention.
 
-[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.1.0/hingecheck-studio.mp4) | [Download v1.2.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.2.0) | [View all six audit screenshots](demo/shots/before.png)
+[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.2.0/hingecheck-studio.mp4) | [Download v1.2.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.2.0) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
 
