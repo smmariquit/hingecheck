@@ -1,3 +1,4 @@
+export { runDomAudit, type DomAuditOutput } from "./dom-audit.js";
 export { auditFoldables } from "./runner.js";
 export { FOLDABLE_PRESETS, resolvePresets } from "./presets.js";
 export { applyFoldableEmulation, injectHingeOverlay, removeHingeOverlay } from "./emulate.js";

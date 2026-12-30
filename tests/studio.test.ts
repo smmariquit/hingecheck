@@ -36,6 +36,7 @@ describe("Studio server", () => {
     const browser = await launchChromiumBrowser();
     try {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (msg) => {
@@ -50,12 +51,42 @@ describe("Studio server", () => {
       expect(await page.innerText("#finding")).toContain("442px");
       const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
       expect(await page.isVisible(webgl ? "#screen" : "#still")).toBe(true);
+      if (webgl) {
+        const ruler = page.locator("#angleRange");
+        await ruler.press("ArrowRight");
+        expect(await page.innerText("#degrees")).toBe("117°");
+        const box = (await ruler.boundingBox())!;
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x - box.width / 7, y);
+        await page.mouse.up();
+        expect(await ruler.inputValue()).toBe("125");
+        await ruler.press("Home");
+        expect(await page.innerText("#degrees")).toBe("45°");
+      }
       await page.click('[data-mode="gap"]');
       await idle();
       expect(await page.innerText("#finding")).toContain("hides 24px");
       await page.click("#read");
       expect(await page.innerText("#readings")).toContain("454px");
-      await page.keyboard.press("Escape");
+      expect(await page.innerText("#segments")).toContain("issue");
+      await page.click("#copyAudit");
+      await page.waitForFunction(() => document.getElementById("copyStatus")?.textContent === "Copied.");
+      const audit = await page.evaluate(() => navigator.clipboard.readText());
+      const snapshot = JSON.parse(audit.slice(audit.indexOf("{")));
+      expect(snapshot).toMatchObject({ presetId: "z-fold-book", mode: "gap", cssApplied: false });
+      expect(snapshot.issues.length).toBeGreaterThan(0);
+      expect(snapshot).not.toHaveProperty("image");
+      expect(snapshot).not.toHaveProperty("url");
+      const inspect = page.locator("#values button").first();
+      const selector = (await inspect.innerText()).slice("Inspect ".length);
+      await inspect.click();
+      await idle();
+      expect(await page.inputValue("#selector")).toBe(selector);
+      expect(await page.isVisible("#readings")).toBe(false);
+      await page.fill("#selector", "#ticket");
       await page.click("#apply");
       await idle();
       expect(await page.innerText("#finding")).toContain("left pane");

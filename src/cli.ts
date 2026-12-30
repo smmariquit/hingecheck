@@ -19,8 +19,10 @@ Audit web UIs across foldable devices, postures, and hinge seams.
 Usage:
   hingecheck <url> [options]
   hingecheck --studio [url]
+  hingecheck --demo <before|fixed> [options]
 
 Options:
+  --demo <before|fixed>  Audit the bundled ticket offline
   --studio               Open the local 3D simulator server with a demo or a trusted URL
   --out <dir>            Output directory (default: ./hingecheck-report)
   --presets <ids>        Comma-separated preset IDs (default: all)
@@ -78,6 +80,7 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     return val;
   }
 
+  let demo: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "-h" || arg === "--help") {
@@ -86,6 +89,10 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
       parsed.version = true;
     } else if (arg === "--list-presets") {
       parsed.listPresets = true;
+    } else if (arg === "--demo") {
+      if (demo) throw new Error("Use --demo only once.");
+      demo = value(i++);
+      if (demo !== "before" && demo !== "fixed") throw new Error("Use --demo before or --demo fixed.");
     } else if (arg === "--studio") {
       parsed.studio = true;
     } else if (arg === "--check-transition") {
@@ -124,6 +131,10 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     }
   }
 
+  if (demo) {
+    if (parsed.url || parsed.studio) throw new Error("Use --demo without a URL or --studio.");
+    parsed.url = new URL(`../demo/ticket.html?${demo}`, import.meta.url).href;
+  }
   return parsed;
 }
 

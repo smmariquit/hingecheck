@@ -2,7 +2,7 @@
 
 A centered print button can land right on the fold. Hingecheck opens a URL in Chromium, tests six foldable layouts and points to the CSS selectors that need attention.
 
-[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.1.0/hingecheck-studio.mp4) | [Download v1.1.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.1.0) | [View all six audit screenshots](demo/shots/before.png)
+[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.1.0/hingecheck-studio.mp4) | [Download v1.2.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.2.0) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
 
@@ -11,9 +11,17 @@ A centered print button can land right on the fold. Hingecheck opens a URL in Ch
 Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.
 
 ```sh
-npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.1.0/hingecheck-1.1.0.tgz
+npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.2.0/hingecheck-1.2.0.tgz
 npx playwright install chromium
 npx hingecheck --studio
+```
+
+For Bun, keep Node.js installed for the CLI and run these commands.
+
+```sh
+bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.2.0/hingecheck-1.2.0.tgz
+bunx --no-install playwright install chromium
+bunx --no-install hingecheck --studio
 ```
 
 Open the local address printed by the CLI. Use **Pick element** to select the ticket, then switch to **24px gap**. Click **Apply CSS** to move the ticket out of the hinge. Tap the return button, unfold the device and watch the page keep your selection.
@@ -22,7 +30,7 @@ To try your own app, start its dev server, then run `npx hingecheck --studio htt
 
 ### How the browser handles a fold
 
-The page has one DOM. Centering a dialog still centers it across the whole viewport. On an 884px book display, Studio can emulate a flexible crease with two 442px panes, or two 430px panes separated by a 24px gap. Open the segment count in the inspector to see the browser’s actual media queries and environment variables.
+The page has one DOM. Centering a dialog still centers it across the whole viewport. On an 884px book display, Studio can emulate a flexible crease with two 442px panes, or two 430px panes separated by a 24px gap. Select the segment count to inspect reported issues and jump to a selector. Open the same panel to see the browser’s actual media queries and environment variables.
 
 ```css
 main {
@@ -52,18 +60,38 @@ npx hingecheck http://localhost:3000 --check-transition
 
 Open `hingecheck-report/contact-sheet.png` to compare layouts. Read `report.md` for the selectors and suggested fixes. The transition check unfolds the page without reloading it.
 
+## Check Room TBA on iPhone Duo
+
+To try the public planner in Studio, run `npx hingecheck --studio https://room-tba.uplb.tools/planner`. Studio uses Chromium. Its 24px gap simulates an obstruction. A flexible crease can hide zero pixels.
+
+The Room TBA example checks [WebKit’s five iPhone Duo window sizes](https://webkit.org/blog/18486/webkit-features-for-safari-27-1/) with browser bars expanded and collapsed. Run it from a source checkout after `npm ci`.
+
+```sh
+npx playwright install chromium webkit
+node demo/room-tba.mjs chromium
+node demo/room-tba.mjs webkit
+```
+
+The script opens the public site in a fresh session. It resizes the same page and measures the planner header. It then opens a sample plan and taps the Wednesday lab. It checks whether the class menu receives taps without activating either action. Screenshots go to `hingecheck-report/room-tba/`. Exit code 1 means a check failed or the script couldn't finish. Update the sample plan and its label if the class changes.
+
+These runs test CSS dimensions in desktop browser engines. They can't reproduce the phone’s controls or input hardware.
+
 ## Reproduce the audit demo
 
 ![The original ticket crosses the hinge. The fixed ticket fits in the left pane.](demo/preview.png)
 
-[Download the offline comparison](https://github.com/smmariquit/hingecheck/releases/download/v1.0.0/hingecheck-demo.zip). Unzip the demo and open `demo/index.html` to compare the screenshots offline. To audit the ticket yourself, serve the demo folder from the repository root with `python3 -m http.server 4178 --bind 127.0.0.1 --directory demo`. Run these commands from the project where you installed Hingecheck.
+The package includes both versions of the ticket. Once you've installed Chromium, you can run these checks offline without a server.
 
 ```sh
-npx hingecheck 'http://127.0.0.1:4178/ticket.html?before' --out before --fail-on none
-npx hingecheck 'http://127.0.0.1:4178/ticket.html?fixed' --out fixed --fail-on warn
+npx --no-install hingecheck --demo before --out before --fail-on none
+npx --no-install hingecheck --demo fixed --out fixed --fail-on warn
 ```
 
 The original ticket exceeds the narrowest cover by 46px. The simulated hinge cuts through the print button on both book layouts. A fluid width and viewport segment CSS clear all seven errors and both warnings. [Compare the fixed audit](demo/shots/fixed.png).
+
+## Share a finding with a coding agent
+
+In Studio, select the segment count and choose **Copy for agent**. Paste the result into your coding assistant with the steps that opened the affected view. Review the selectors before sharing. The text includes measurements and findings. It leaves out the page URL, screenshot and CSS source.
 
 ## Install as an AI coding skill
 
@@ -76,6 +104,8 @@ npx skills add smmariquit/hingecheck
 Or copy [`SKILL.md`](./SKILL.md) into `.agents/skills/hingecheck/SKILL.md` or `.claude/skills/hingecheck/SKILL.md`.
 
 ## Built-in foldable postures
+
+The CLI uses a synthetic 24px gap for its folded presets. Treat crossings as stress test results. The mask width doesn’t describe the hardware listed below.
 
 | Preset ID | Device / State | CSS Viewport | Posture & Hinge | What it catches |
 |---|---|---|---|---|
@@ -90,9 +120,11 @@ Or copy [`SKILL.md`](./SKILL.md) into `.agents/skills/hingecheck/SKILL.md` or `.
 
 - **`horizontal-overflow`** (`error`): Document `scrollWidth` exceeds viewport width; identifies overflowing containers and pixel delta.
 - **`hinge-split-modal`** (`error`): Open `<dialog>` or `[role="dialog"]` centered across the vertical or horizontal hinge seam instead of docking to one segment.
-- **`hinge-occluded-control`** (`warn`): Interactive buttons, links, tabs, or inputs overlapping the physical fold dead zone (ignoring intentional full-bleed bars).
+- **`hinge-occluded-control`** (`warn`) flags controls that overlap the simulated gap. It ignores intentionally wide bars.
 - **`clipped-fixed-chrome`** (`warn`): `position: fixed` or `sticky` bars consuming over 38% of the viewing pane height on compact or tabletop postures.
 - **`overwide-prose`** (`warn`): Multi-line text blocks stretching past `760px` (`> 90` chars/line) on unfolded inner displays.
+- **`scrollable-navigation`** points to the first item whose center falls outside a horizontally scrolling navigation bar or tab list. Check the scroll cue before changing intentional scrolling.
+- **`clipped-control`** warns when a tap at the center of a control misses and that point falls outside a container with hidden or clipped overflow. It checks centers inside the viewport and skips scrollable axes.
 - **`cramped-cover-target`** (`warn`): Interactive controls squished below `24x24px` (WCAG 2.2 AA minimum) or clipping labels on `<= 360px` cover displays.
 - **`unfold-transition-artifact`** (`error`/`warn`): Regressions that appear only when resizing live from `344x882` cover to `884x1104` inner without reloading (`--check-transition`).
 
@@ -102,7 +134,7 @@ Running `hingecheck` writes three artifacts to `--out` (default `./hingecheck-re
 
 - `contact-sheet.png` - Side-by-side grid of all audited postures with dashed hinge overlays and pass/warn/error badges (rendered via headless Chromium with zero native C++ image dependencies).
 - `report.md` - Selector-level breakdown with CSS fix hints for coding agents and PR reviews.
-- `report.json` - Structured report including `navigator.devicePosture`, `visualViewport.segments`, bounding rects, and exit summary.
+- `report.json` - The report records posture and segment count. Each finding includes the available element bounds.
 
 ## CLI options
 
@@ -110,6 +142,7 @@ Running `hingecheck` writes three artifacts to `--out` (default `./hingecheck-re
 hingecheck <url> [options]
 
   --studio               Launch the local simulator with the supplied URL or the demo
+  --demo <before|fixed>  Audit the bundled ticket offline
   --out <dir>            Output directory (default: ./hingecheck-report)
   --presets <ids>        Comma-separated preset IDs (default: all)
   --check-transition     Test live cover -> unfolded DOM continuity without reload
@@ -137,9 +170,30 @@ const report = await auditFoldables({
 console.log(report.summary);
 ```
 
+## Test an open menu with Playwright
+
+Use `runDomAudit` to check a page in your existing Chromium test without reloading it.
+
+```js
+import { applyFoldableEmulation, resolvePresets, runDomAudit } from "hingecheck"
+
+const [cover, book] = resolvePresets(["z-fold-cover", "z-fold-book"])
+const { cdpSession } = await applyFoldableEmulation(page, cover)
+await page.goto("http://localhost:3000")
+await page.getByRole("button", { name: "Options" }).click()
+console.log((await runDomAudit(page, cover)).issues)
+await applyFoldableEmulation(page, book, cdpSession)
+await page.getByRole("menu").waitFor()
+console.log((await runDomAudit(page, book)).issues)
+```
+
+Replace the URL and locators with yours. The audit reads the current layout without tapping anything. Use a trial click to check whether Playwright can reach a specific menu item.
+
 ## Limits
 
-The presets model CSS geometry in Chromium. The 24px hinge bands are synthetic stress tests. A warning means a control overlaps that band. Real creases vary by device. Check glare, browser toolbars and reach on hardware before release.
+The presets model CSS geometry in Chromium. The 24px hinge bands are synthetic stress tests. A `hinge-occluded-control` warning means a control overlaps that band. Real creases vary by device. Check glare, browser toolbars and reach on hardware before release.
+
+[Report a missed issue or a false alarm](https://github.com/smmariquit/hingecheck/issues/new?template=layout.md). A small example with the steps to reproduce it helps us check the fix.
 
 ## Development
 

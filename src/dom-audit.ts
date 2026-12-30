@@ -41,34 +41,27 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
       const issues: LayoutIssue[] = [];
 
       function describeSelector(el: Element): string {
-        if (el.id) return `#${CSS.escape(el.id)}`;
         const parts: string[] = [];
-        let cur: Element | null = el;
-        let depth = 0;
-        while (cur && cur.nodeType === 1 && depth < 3 && cur !== document.body && cur !== docEl) {
-          let seg = cur.tagName.toLowerCase();
-          if (cur.id) {
-            parts.unshift(`#${CSS.escape(cur.id)}`);
-            break;
+        for (let node: Element | null = el; node; node = node.parentElement) {
+          let segment = CSS.escape(node.localName);
+          if (node.id) {
+            const id = "#" + CSS.escape(node.id);
+            if (document.querySelectorAll(id).length === 1) return [id, ...parts].join(" > ");
           }
-          const cls = Array.from(cur.classList)
-            .filter((c) => c && !c.startsWith("__hingecheck"))
+          const classes = Array.from(node.classList)
+            .filter((name) => !name.startsWith("__hingecheck"))
             .slice(0, 2);
-          if (cls.length > 0) {
-            seg += "." + cls.map((c) => CSS.escape(c)).join(".");
-          } else if (cur.parentElement) {
-            const sameTag = Array.from(cur.parentElement.children).filter(
-              (s) => s.tagName === cur!.tagName,
-            );
-            if (sameTag.length > 1) {
-              seg += `:nth-of-type(${sameTag.indexOf(cur) + 1})`;
-            }
+          for (const name of classes) segment += "." + CSS.escape(name);
+          if (node.parentElement) {
+            const tag = node.localName;
+            const siblings = Array.from(node.parentElement.children).filter((s) => s.localName === tag);
+            if (siblings.length > 1) segment += `:nth-of-type(${siblings.indexOf(node) + 1})`;
           }
-          parts.unshift(seg);
-          cur = cur.parentElement;
-          depth++;
+          parts.unshift(segment);
+          const selector = parts.join(" > ");
+          if (document.querySelectorAll(selector).length === 1) return selector;
         }
-        return parts.join(" > ") || el.tagName.toLowerCase();
+        return parts.join(" > ");
       }
 
       function isVisible(el: Element): boolean {
@@ -155,6 +148,62 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
         }
       }
 
+      const controls = Array.from(
+        document.querySelectorAll(
+          'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="switch"], [role="menuitem"]',
+        ),
+      );
+
+      for (const nav of document.querySelectorAll('nav, [role="navigation"], [role="tablist"]')) {
+        if (!isVisible(nav) || nav.scrollWidth <= nav.clientWidth + 2) continue;
+        if (!["auto", "scroll"].includes(getComputedStyle(nav).overflowX)) continue;
+        const box = nav.getBoundingClientRect();
+        if (box.top >= vh || box.left >= vw) continue;
+        const hidden = controls.find((control) => {
+          if (!nav.contains(control) || !isVisible(control) || control.closest('[aria-hidden="true"], [inert]')) return false;
+          const r = control.getBoundingClientRect();
+          const center = r.left + r.width / 2;
+          return center < box.left || center >= box.right;
+        });
+        if (!hidden) continue;
+        issues.push({
+          rule: "scrollable-navigation",
+          severity: "warn",
+          selector: describeSelector(hidden),
+          message: `This item needs horizontal scrolling in ${describeSelector(nav)} (${nav.scrollWidth}px of content in ${nav.clientWidth}px).`,
+          fixHint: "Check whether users can discover the remaining items. Allow wrapping or show a scroll cue.",
+          rect: roundRect(hidden.getBoundingClientRect()),
+        });
+      }
+
+      let clipped = 0;
+      for (const control of controls) {
+        if (clipped >= 5) break;
+        if (!isVisible(control) || control.matches(":disabled, [aria-disabled=true]") || control.closest("[inert], [aria-hidden=true]")) continue;
+        const r = control.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        if (x < 0 || x >= vw || y < 0 || y >= vh || control.contains(document.elementFromPoint(x, y))) continue;
+        for (let parent = control.parentElement; parent && parent !== docEl; parent = parent.parentElement) {
+          const style = getComputedStyle(parent);
+          if (style.display === "contents") continue;
+          const box = parent.getBoundingClientRect();
+          const cutsX = /^(hidden|clip)$/.test(style.overflowX) && (x < box.left || x >= box.right);
+          const cutsY = /^(hidden|clip)$/.test(style.overflowY) && (y < box.top || y >= box.bottom);
+          if (!cutsX && !cutsY) continue;
+          issues.push({
+            rule: "clipped-control",
+            severity: "warn",
+            selector: describeSelector(control),
+            message: `The center of this control falls outside ${describeSelector(parent)} and doesn't receive taps.`,
+            fixHint: "Check the container's overflow and reposition the control inside its visible bounds.",
+            rect: roundRect(r),
+          });
+          clipped++;
+          break;
+        }
+      }
+
       // 2. Hinge seam checks (modals and interactive controls straddling the physical fold)
       if (hinge) {
         const hStart = hinge.offset;
@@ -200,11 +249,6 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
         }
 
         // 2b. Interactive controls straddling the hinge dead zone
-        const controls = Array.from(
-          document.querySelectorAll(
-            'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="switch"]',
-          ),
-        );
         let controlHits = 0;
         for (const ctrl of controls) {
           if (controlHits >= 5) break;

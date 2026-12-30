@@ -176,6 +176,7 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
           .filter((i) => !freshKeys.has(`${i.rule}::${i.selector}`))
           .map((i) => ({
             ...i,
+            sourceRule: i.rule,
             rule: "unfold-transition-artifact" as const,
             message: `[After live unfold ${cover.width}px -> ${book.width}px] ${i.message}`,
           }));

@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { AuditReport } from "./types.js";
 
 export function formatMarkdownReport(report: AuditReport): string {
@@ -48,12 +49,16 @@ export function formatMarkdownReport(report: AuditReport): string {
       `## Live Fold Continuity (\`${report.transition.fromPresetId}\` -> \`${report.transition.toPresetId}\`)`,
     );
     lines.push("");
+    if (report.transition.screenshotPath) {
+      const shot = path.relative(path.dirname(report.markdownPath), report.transition.screenshotPath);
+      lines.push(`[View the unfolded page](${shot.split(path.sep).map(encodeURIComponent).join("/")})`, "");
+    }
     if (report.transition.issues.length === 0) {
       lines.push(`- Unfolding introduced no additional issues compared with a fresh load.`);
     } else {
       for (const iss of report.transition.issues) {
         const tag = iss.severity === "error" ? "ERROR" : "WARN";
-        lines.push(`- **[${tag}] \`${iss.rule}\`** on \`${iss.selector}\`: ${iss.message}`);
+        lines.push(`- **[${tag}] \`${iss.sourceRule ?? iss.rule}\`** on \`${iss.selector}\` ${iss.message}`);
         lines.push(`  - *Fix:* ${iss.fixHint}`);
       }
     }
@@ -85,6 +90,9 @@ export function formatTerminalSummary(report: AuditReport): string {
     lines.push(
       `  [${tStatus}] transition       ${report.transition.fromPresetId} -> ${report.transition.toPresetId} errors=${tErrs} warnings=${tWarns}`,
     );
+    for (const issue of report.transition.issues) {
+      lines.push(`         - (${issue.severity}) ${issue.sourceRule ?? issue.rule} @ ${issue.selector}: ${issue.message}`);
+    }
   }
   lines.push("");
   lines.push(

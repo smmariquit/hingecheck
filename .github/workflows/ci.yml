@@ -28,3 +28,5 @@ jobs:
           npm install --no-save ../hingecheck-*.tgz
           ./node_modules/.bin/hingecheck --version
           ./node_modules/.bin/hingecheck --list-presets
+          node --input-type=module -e 'import { runDomAudit } from "hingecheck"; import assert from "node:assert/strict"; assert.equal(typeof runDomAudit, "function")'
+          npx --no-install hingecheck --demo fixed --presets z-fold-cover --fail-on warn

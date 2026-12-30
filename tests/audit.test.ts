@@ -4,7 +4,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { auditFoldables } from "../src/index.js";
+import { applyFoldableEmulation, auditFoldables, formatTerminalSummary, resolvePresets, runDomAudit } from "../src/index.js";
 
 const BROKEN_HTML = `<!doctype html>
 <html>
@@ -51,6 +51,15 @@ const BROKEN_HTML = `<!doctype html>
   </style>
 </head>
 <body>
+  <div style="position:absolute;top:560px;width:80px;overflow:clip" id="grid">
+    <button id="remove" style="margin-left:90px">Remove</button>
+  </div>
+  <div style="position:absolute;top:620px;width:80px;overflow:auto">
+    <button id="scrollable" style="margin-left:90px">Next</button>
+  </div>
+  <nav style="position:absolute;top:690px;width:312px;overflow:auto;white-space:nowrap">
+    <a href="#" style="display:inline-block;width:312px">Home</a><a href="#" id="about">About</a>
+  </nav>
   <header class="sticky-giant">Tall Fixed Header</header>
   <svg width="40" height="40" style="overflow:hidden"><rect width="900" height="40"/></svg>
   <div class="fixed-380">Hardcoded 380px card that overflows 344px Z Fold cover</div>
@@ -125,6 +134,14 @@ describe("auditFoldables end-to-end", () => {
         res.end(`<meta name="viewport" content="width=device-width"><style>
           body { background: red } @media ${media} { body { background: green } }
         </style>`);
+      } else if (req.url === "/stale") {
+        res.end(`<meta name="viewport" content="width=device-width">
+          <div style="overflow:clip;width:150px"><button id="more">More</button></div>
+          <script>
+            if (innerWidth < 400) addEventListener("resize", () => {
+              if (innerWidth > 700) document.querySelector("#more").style.marginLeft = "200px";
+            });
+          </script>`);
       } else if (req.url === "/clean") {
         res.end(CLEAN_HTML);
       } else {
@@ -170,6 +187,21 @@ describe("auditFoldables end-to-end", () => {
     })).rejects.toThrow(/HTTP 404/);
   }, 15_000);
 
+  it("explains a clipped control that only appears after a live resize", async () => {
+    const report = await auditFoldables({
+      url: `${baseUrl}/stale`,
+      outDir: path.join(tmpDir, "stale"),
+      presetIds: ["z-fold-cover"],
+      checkTransition: true,
+      contactSheet: false,
+    });
+    expect(report.transition?.issues).toEqual([
+      expect.objectContaining({ rule: "unfold-transition-artifact", sourceRule: "clipped-control", selector: "#more" }),
+    ]);
+    expect(formatTerminalSummary(report)).toContain("clipped-control @ #more");
+    expect(await readFile(report.markdownPath, "utf8")).toContain("transition-unfold.png");
+  }, 30_000);
+
   it("excludes existing book issues from filtered transition checks", async () => {
     const report = await auditFoldables({
       url: `${baseUrl}/broken`,
@@ -193,6 +225,12 @@ describe("auditFoldables end-to-end", () => {
     });
 
     const cover = report.results.find((r) => r.preset.id === "z-fold-cover")!;
+    expect(cover.issues.filter((i) => i.rule === "scrollable-navigation")).toEqual([
+      expect.objectContaining({ selector: "#about", severity: "warn" }),
+    ]);
+    expect(cover.issues.filter((i) => i.rule === "clipped-control")).toEqual([
+      expect.objectContaining({ selector: "#remove", message: expect.stringContaining("#grid") }),
+    ]);
     expect(cover.issues.some((i) => i.rule === "horizontal-overflow")).toBe(true);
     expect(cover.issues.some((i) => i.selector.includes("rect"))).toBe(false);
 
@@ -224,3 +262,29 @@ describe("auditFoldables end-to-end", () => {
     expect(report.transition?.issues).toHaveLength(0);
   }, 45_000);
 });
+
+it("lets an agent locate a clipped item in a repeated menu after unfolding", async () => {
+  const { launchChromiumBrowser } = await import("../src/runner.js");
+  const browser = await launchChromiumBrowser();
+  try {
+    const page = await browser.newPage();
+    const [cover, book] = resolvePresets(["z-fold-cover", "z-fold-book"]);
+    const { cdpSession } = await applyFoldableEmulation(page, cover);
+    const row = '<section><div><div><div><button class="action">Remove</button></div></div></div></section>';
+    await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+      section {overflow:hidden;width:100px}
+      @media(min-width:700px) {section:last-of-type button {margin-left:120px}}
+    </style>${row}${row}`);
+    expect((await runDomAudit(page, cover)).issues.some(i => i.rule === "clipped-control")).toBe(false);
+    await applyFoldableEmulation(page, book, cdpSession);
+    const issue = (await runDomAudit(page, book)).issues.find(i => i.rule === "clipped-control")!;
+    const target = page.locator(issue.selector);
+    expect(await target.count()).toBe(1);
+    expect(await target.evaluate(el => el.closest("section")?.matches(":last-of-type"))).toBe(true);
+    await page.addStyleTag({ content: "section:last-of-type button {margin-left:0}" });
+    await target.click({ trial: true });
+    expect((await runDomAudit(page, book)).issues.some(i => i.rule === "clipped-control")).toBe(false);
+  } finally {
+    await browser.close();
+  }
+}, 15_000);

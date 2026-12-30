@@ -25,7 +25,14 @@ describe("foldable presets", () => {
 });
 
 describe("parseCliArgs", () => {
+  it("loads the packaged ticket without a web server", () => {
+    expect(parseCliArgs(["--demo", "fixed"]).url).toMatch(/ticket[.]html[?]fixed$/);
+    expect(() => parseCliArgs(["--demo", "before", "localhost"])).toThrow("--demo");
+    expect(() => parseCliArgs(["--studio", "--demo", "fixed"])).toThrow("--demo");
+  });
+
   it.each([
+    ["--demo", "bad"],
     ["--out", "--json"],
     ["--presets", ",,"],
     ["--wait", "-1"],

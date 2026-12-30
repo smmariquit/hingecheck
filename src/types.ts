@@ -30,6 +30,8 @@ export type IssueRuleId =
   | "hinge-occluded-control"
   | "clipped-fixed-chrome"
   | "overwide-prose"
+  | "scrollable-navigation"
+  | "clipped-control"
   | "cramped-cover-target"
   | "unfold-transition-artifact";
 
@@ -42,6 +44,7 @@ export interface ElementRect {
 
 export interface LayoutIssue {
   rule: IssueRuleId;
+  sourceRule?: IssueRuleId;
   severity: IssueSeverity;
   selector: string;
   message: string;
