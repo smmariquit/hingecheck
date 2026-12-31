@@ -142,6 +142,9 @@ describe("auditFoldables end-to-end", () => {
               if (innerWidth > 700) document.querySelector("#more").style.marginLeft = "200px";
             });
           </script>`);
+      } else if (req.url === "/delayed") {
+        res.end(`<meta name="viewport" content="width=device-width"><main>Loading…</main>
+          <script>setTimeout(() => document.body.innerHTML = '<div style="width:900px">Planner</div>', 800)</script>`);
       } else if (req.url === "/clean") {
         res.end(CLEAN_HTML);
       } else {
@@ -178,6 +181,16 @@ describe("auditFoldables end-to-end", () => {
     const segmented = await capture("segments");
     expect(segmented.equals(await capture("reference"))).toBe(true);
   }, 45_000);
+
+  it("waits for delayed content by default before checking overflow", async () => {
+    const report = await auditFoldables({
+      url: `${baseUrl}/delayed`,
+      outDir: path.join(tmpDir, "delayed"),
+      presetIds: ["z-fold-cover"],
+      contactSheet: false,
+    });
+    expect(report.results[0]!.issues.some((i) => i.rule === "horizontal-overflow")).toBe(true);
+  }, 15_000);
 
   it("rejects an HTTP error page instead of reporting a clean audit", async () => {
     await expect(auditFoldables({

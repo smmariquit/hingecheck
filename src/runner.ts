@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { type Browser, type CDPSession, type Page, chromium } from "playwright";
+import { type Browser, type CDPSession, type Page, chromium, errors } from "playwright";
 import { renderContactSheet } from "./contact-sheet.js";
 import { runDomAudit } from "./dom-audit.js";
 import { applyFoldableEmulation, injectHingeOverlay, removeHingeOverlay } from "./emulate.js";
@@ -14,6 +14,19 @@ import type {
   PresetAuditResult,
   TransitionAuditResult,
 } from "./types.js";
+
+export async function waitForInitialContent(page: Page): Promise<void> {
+  // Some client-rendered apps mount after the load event.
+  try {
+    await page.waitForFunction(() => {
+      const text = document.body?.innerText.trim();
+      if (text) return !/^loading\b.*$/i.test(text);
+      return !!document.querySelector("img, svg, video, canvas, iframe, input, textarea, button");
+    }, undefined, { timeout: 2500 });
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+  }
+}
 
 async function captureViewport(session: CDPSession, file: string): Promise<void> {
   // Playwright's screenshot resets the display feature before capturing the page.
@@ -98,6 +111,7 @@ export async function auditFoldables(options: AuditOptions): Promise<AuditReport
       // The first Device Posture read subscribes to Chromium's asynchronous update.
       void (navigator as Navigator & { devicePosture?: { type: string } }).devicePosture?.type;
     });
+    if (options.waitMs === undefined) await waitForInitialContent(page);
     if (waitMs > 0) await page.waitForTimeout(waitMs);
   }
 

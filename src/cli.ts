@@ -29,7 +29,7 @@ Options:
   --check-transition     Unfold live using the Duo for Duo-only runs or the Z Fold otherwise
   --no-contact-sheet     Skip rendering contact-sheet.png
   --no-hinge-overlay     Omit visual dashed hinge seam overlay on screenshots
-  --wait <ms>            Extra settle wait after page load in ms (default: 250)
+  --wait <ms>            Fixed wait after load in ms (default: auto + 250 ms)
   --timeout <ms>         Navigation timeout in ms (default: 30000)
   --fail-on <level>      Failure threshold: error (default), warn, or none
   --json                 Print JSON report to stdout

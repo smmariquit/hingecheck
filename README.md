@@ -6,14 +6,14 @@ Paste a URL into Hingecheck Studio to check how your site fits a foldable screen
 
 Try the demo with [Room TBA](https://room-tba.uplb.tools/). Choose **iPhone Duo**, switch from **Outer portrait** to **Inner landscape**, then click **Bend**. Click the issue count to see what Chromium measured.
 
-[Download v1.4.1](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.1) | [See the CSS fix for a ticket crossing the fold](demo/studio.png) | [View all six audit screenshots](demo/shots/before.png)
+[Download v1.4.2](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.2) | [See the CSS fix for a ticket crossing the fold](demo/studio.png) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
 
 Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.
 
 ```sh
-npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.1/hingecheck-1.4.1.tgz
+npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.2/hingecheck-1.4.2.tgz
 npx playwright install chromium
 npx hingecheck --studio
 ```
@@ -21,7 +21,7 @@ npx hingecheck --studio
 For Bun, keep Node.js installed for the CLI and run these commands.
 
 ```sh
-bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.1/hingecheck-1.4.1.tgz
+bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.2/hingecheck-1.4.2.tgz
 bunx --no-install playwright install chromium
 bunx --no-install hingecheck --studio
 ```
@@ -187,9 +187,9 @@ console.log(report.summary);
 
 ## Check a page that loads data
 
-Check the screenshot before trusting a clean report. Studio waits up to 2.5 seconds for a blank page or a single “Loading…” line to change. A map can still be missing its tiles when the controls appear.
+Check the screenshot before trusting a clean report. By default, Studio and the CLI wait up to 2.5 seconds for a blank page or a single “Loading…” line to change. A map can still be missing its tiles when the controls appear.
 
-For a quick CLI check, add `--wait 2000` to wait two seconds after page load. In Playwright, wait for the content you need before calling `runDomAudit`. The example below waits for the menu after unfolding.
+Pass `--wait 2000` to replace the CLI’s automatic wait with a fixed two seconds after page load. In Playwright, wait for the content you need before calling `runDomAudit`. The example below waits for the menu after unfolding.
 
 ## Test an open menu with Playwright
 
