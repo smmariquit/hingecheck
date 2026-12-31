@@ -127,7 +127,10 @@ describe("Studio server", () => {
       expect(errors).toEqual([]);
       const site = createServer((req, res) => {
         res.writeHead(req.url === "/missing" ? 404 : 200, { "Content-Type": "text/html" });
-        res.end('<meta name="viewport" content="width=device-width"><div style="width:670px">Example</div>');
+        res.end(`<meta name="viewport" content="width=device-width"><main>Loading the planner…</main>
+          <script>setTimeout(() => {
+            document.querySelector("main").innerHTML = '<div style="width:670px">Example</div>';
+          }, 600)</script>`);
       });
       await new Promise<void>(resolve => site.listen(0, "127.0.0.1", resolve));
       try {

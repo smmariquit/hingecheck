@@ -1,4 +1,4 @@
-import type { Page } from "playwright";
+import { errors, type Page } from "playwright";
 import { runDomAudit } from "./dom-audit.js";
 import { applyFoldableEmulation, type EmulationStatus } from "./emulate.js";
 import { FOLDABLE_PRESETS } from "./presets.js";
@@ -183,6 +183,16 @@ export async function createStudioBrowser(url: string): Promise<StudioBrowser> {
       loaded = false;
       const response = await page.goto(url, { waitUntil: "load" });
       if (response && !response.ok()) throw new Error(`Navigation failed with HTTP ${response.status()}`);
+      // Some client-rendered apps mount after the load event.
+      try {
+        await page.waitForFunction(() => {
+          const text = document.body?.innerText.trim();
+          if (text) return !/^loading\b.*$/i.test(text);
+          return !!document.querySelector("img, svg, video, canvas, iframe, input, textarea, button");
+        }, undefined, { timeout: 2500 });
+      } catch (error) {
+        if (!(error instanceof errors.TimeoutError)) throw error;
+      }
       loaded = true;
     }
 
