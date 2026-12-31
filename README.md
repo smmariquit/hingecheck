@@ -2,7 +2,7 @@
 
 Paste a URL into Hingecheck Studio to check how your site fits a foldable screen. Switch devices or bend the display to check the new layout.
 
-![Room TBA moves from the simulated iPhone Duo cover to its folding inner display.](demo/room-tba.gif)
+[![Room TBA moves from the simulated iPhone Duo cover to its folding inner display. Download the 18-second video.](demo/room-tba.gif)](https://github.com/smmariquit/hingecheck/releases/download/v1.4.1/room-tba.mp4)
 
 Try the demo with [Room TBA](https://room-tba.uplb.tools/). Choose **iPhone Duo**, switch from **Outer portrait** to **Inner landscape**, then click **Bend**. Click the issue count to see what Chromium measured.
 
@@ -184,6 +184,12 @@ const report = await auditFoldables({
 
 console.log(report.summary);
 ```
+
+## Check a page that loads data
+
+Check the screenshot before trusting a clean report. Studio waits up to 2.5 seconds for a blank page or a single “Loading…” line to change. A map can still be missing its tiles when the controls appear.
+
+For a quick CLI check, add `--wait 2000` to wait two seconds after page load. In Playwright, wait for the content you need before calling `runDomAudit`. The example below waits for the menu after unfolding.
 
 ## Test an open menu with Playwright
 
