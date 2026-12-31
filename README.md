@@ -6,14 +6,14 @@ Paste a URL into Hingecheck Studio to check how your site fits a foldable screen
 
 Try the demo with [Room TBA](https://room-tba.uplb.tools/). Choose **iPhone Duo**, switch from **Outer portrait** to **Inner landscape**, then click **Bend**. Click the issue count to see what Chromium measured.
 
-[Download v1.4.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.0) | [See the CSS fix for a ticket crossing the fold](demo/studio.png) | [View all six audit screenshots](demo/shots/before.png)
+[Download v1.4.1](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.1) | [See the CSS fix for a ticket crossing the fold](demo/studio.png) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
 
 Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.
 
 ```sh
-npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.0/hingecheck-1.4.0.tgz
+npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.1/hingecheck-1.4.1.tgz
 npx playwright install chromium
 npx hingecheck --studio
 ```
@@ -21,7 +21,7 @@ npx hingecheck --studio
 For Bun, keep Node.js installed for the CLI and run these commands.
 
 ```sh
-bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.0/hingecheck-1.4.0.tgz
+bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.1/hingecheck-1.4.1.tgz
 bunx --no-install playwright install chromium
 bunx --no-install hingecheck --studio
 ```
