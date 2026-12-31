@@ -31,6 +31,7 @@ describe("foldable presets", () => {
     expect(picked[1]?.hinge?.orientation).toBe("vertical");
 
     expect(() => resolvePresets(["iphone-mini"])).toThrow(/Unknown foldable preset/);
+    expect(() => resolvePresets([" ", ""])).toThrow(/nonblank preset ID/);
   });
 });
 

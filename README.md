@@ -2,7 +2,7 @@
 
 A centered print button can land right on the fold. Hingecheck opens a URL in Chromium, tests six foldable layouts and points to the CSS selectors that need attention.
 
-[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.2.0/hingecheck-studio.mp4) | [Download v1.3.1](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.1) | [View all six audit screenshots](demo/shots/before.png)
+[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.2.0/hingecheck-studio.mp4) | [Download v1.3.2](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.2) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
 
@@ -11,7 +11,7 @@ A centered print button can land right on the fold. Hingecheck opens a URL in Ch
 Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.
 
 ```sh
-npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.3.1/hingecheck-1.3.1.tgz
+npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.3.2/hingecheck-1.3.2.tgz
 npx playwright install chromium
 npx hingecheck --studio
 ```
@@ -19,7 +19,7 @@ npx hingecheck --studio
 For Bun, keep Node.js installed for the CLI and run these commands.
 
 ```sh
-bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.3.1/hingecheck-1.3.1.tgz
+bun add -D https://github.com/smmariquit/hingecheck/releases/download/v1.3.2/hingecheck-1.3.2.tgz
 bunx --no-install playwright install chromium
 bunx --no-install hingecheck --studio
 ```

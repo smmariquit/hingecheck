@@ -133,5 +133,6 @@ export function resolvePresets(presetIds?: string[]): FoldablePreset[] {
     }
     out.push(match);
   }
+  if (!out.length) throw new Error("Expected at least one nonblank preset ID.");
   return [...new Set(out)];
 }
