@@ -288,3 +288,22 @@ it("lets an agent locate a clipped item in a repeated menu after unfolding", asy
     await browser.close();
   }
 }, 15_000);
+
+it("only reports the dialog when its parent fades in", async () => {
+  const { launchChromiumBrowser } = await import("../src/runner.js");
+  const browser = await launchChromiumBrowser();
+  try {
+    const page = await browser.newPage();
+    const [book] = resolvePresets(["z-fold-book"]);
+    await applyFoldableEmulation(page, book);
+    await page.setContent(`<meta name="viewport" content="width=device-width">
+      <section style="opacity:0"><div id="menu" role="dialog" style="width:240px;margin:auto">
+        <button style="width:100%">Continue</button>
+      </div></section>`);
+    expect((await runDomAudit(page, book)).issues).toEqual([]);
+    await page.locator("section").evaluate(el => el.style.opacity = "1");
+    expect((await runDomAudit(page, book)).issues.map(i => i.selector)).toContain("#menu");
+  } finally {
+    await browser.close();
+  }
+}, 15_000);

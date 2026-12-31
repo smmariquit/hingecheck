@@ -66,14 +66,8 @@ export async function runDomAudit(page: Page, preset: FoldablePreset): Promise<D
 
       function isVisible(el: Element): boolean {
         if (el.id === "__hingecheck_overlay__") return false;
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
         const style = window.getComputedStyle(el);
-        if (
-          style.display === "none" ||
-          style.visibility === "hidden" ||
-          parseFloat(style.opacity || "1") === 0
-        ) {
-          return false;
-        }
         const r = el.getBoundingClientRect();
         if (r.width <= 0.5 || r.height <= 0.5) return false;
         // Exclude standard visually-hidden / screen-reader-only skip links (1x1px clipped)
