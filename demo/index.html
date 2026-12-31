@@ -2,7 +2,16 @@
 <html lang="en">
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%2315352d%22 d=%22M0 1L11 5V23L0 19ZM13 5L24 1V19L13 23Z%22/%3E%3C/svg%3E">
-<title>Hingecheck | Foldable layout demo</title>
+<title>Foldable website testing and CSS fixes | Hingecheck</title>
+<meta name="description" content="Compare foldable layouts before and after a CSS fix. Test iPhone Duo and Galaxy Z Fold sizes, check navigation safe areas and run Hingecheck with Playwright.">
+<link rel="canonical" href="https://hingecheck.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hingecheck.pages.dev/">
+<meta property="og:title" content="Test a website on foldable screens with Hingecheck">
+<meta property="og:description" content="Compare six layouts, check a live unfold and find the CSS that keeps a ticket clear of the hinge.">
+<meta property="og:image" content="https://hingecheck.pages.dev/studio.png">
+<meta property="og:image:alt" content="Hingecheck Studio showing a ticket on a simulated folding phone">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 * {box-sizing:border-box}
@@ -13,7 +22,7 @@ strong {font-size:24px;letter-spacing:-1px}
 strong:before {content:""; display:inline-block; width:24px; height:22px; background:linear-gradient(90deg,#15352d 44%,transparent 44% 56%,#15352d 56%);clip-path:polygon(0 0,50% 17%,100% 0,100% 83%,50% 100%,0 83%);vertical-align:-2px;margin-right:9px}
 a {color:inherit; text-underline-offset:4px}
 main {display:grid;grid-template-columns: 30% 1fr; gap:4vw;align-items:center; margin:5vh 0}
-h1 {font:normal clamp(36px,4.5vw,74px)/1 Georgia,serif;letter-spacing:-.05em;margin:0}
+h1 {font:normal clamp(36px,4.5vw,74px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
 p {max-width:38ch; margin:22px 0}
 nav {flex-wrap:wrap;justify-content:start;gap:7px}
 button {font:inherit; font-size:15px; background:none; color:inherit; border:1px solid #a4af9e;border-radius:24px;padding:9px 15px;cursor:pointer}
@@ -36,24 +45,68 @@ footer {border-top:1px solid #b7c0ac;padding-top:18px;flex-wrap:wrap;font:14px m
  figcaption {flex-wrap:wrap;gap:4px;font-size:14px}
  footer {font-size:13px}
 }
+
+header {flex-wrap:wrap}
+header a:first-of-type {margin-left:auto}
+article {margin:4rem auto 0;max-width:72ch;font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.6}
+article p {max-width:none;margin:1em 0}
+h2 {font:normal clamp(1.8rem,3vw,2.6rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.6em 0 .5em;text-wrap:balance}
+h3 {font-size:1.12em;margin:1.6em 0 .4em}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#15352d;color:#fcfaf2;padding:1em;border-radius:8px;font-size:.88em}
+code {overflow-wrap:anywhere}
+a:hover {text-decoration-thickness:2px}
+:focus-visible {outline:3px solid #a23c0b;outline-offset:4px}
+li {margin:.75em 0}
+ol, ul {padding-left:1.3em}
+@media(max-width:540px){header a:first-of-type{margin-left:0}header{font-size:14px}strong{width:100%}figcaption{flex-direction:column;align-items:start}button{min-height:44px}}
 </style>
-<header><strong>hingecheck</strong><a href="https://github.com/smmariquit/hingecheck">View on GitHub</a></header>
+<header><strong>hingecheck</strong><a href="#guide">Testing guide</a><a href="#resources">Resources</a><a href="https://github.com/smmariquit/hingecheck">GitHub</a></header>
 <main>
 <div>
-<h1>Where does the fold land?</h1>
-<p>Compare the same train ticket before and after a CSS fix. The red band marks the simulated hinge.</p>
+<h1>Does your site fit a foldable screen?</h1>
+<p>Compare a train ticket before and after a CSS fix in Hingecheck. The red band marks the simulated hinge.</p>
 <nav aria-label="Display preset"></nav>
-<p id="detail" aria-live="polite"></p>
+<p id="detail" aria-live="polite">The hinge crosses the print button. Moving the ticket into the left pane keeps the button clear.</p>
 </div>
 <section>
-<figure><figcaption>Before <span id="issue"></span></figcaption><img id="before" alt="Original ticket layout"></figure>
-<figure><figcaption>After <span>Pass</span></figcaption><img id="fixed" alt="Corrected ticket layout"></figure>
+<figure><figcaption>Before <span id="issue">Split dialog</span></figcaption><img id="before" src="shots/before-z-fold-book.png" alt="The simulated hinge crosses the print button."></figure>
+<figure><figcaption>After <span>Pass</span></figcaption><img id="fixed" src="shots/fixed-z-fold-book.png" alt="The ticket fits in the left pane."></figure>
 </section>
 </main>
 <footer><div id="size"></div><a href="shots/before.png">Original audit</a><a href="shots/fixed.png">Fixed audit</a><a href="ticket.html?fixed">Try the ticket</a></footer>
+<article>
+<h2 id="guide">How to test a website on a foldable phone</h2>
+<p>Open a menu on a narrow cover screen. Unfold the phone without refreshing the page. Can you still reach the last item? Two screenshots taken on fresh page loads can miss a menu that stopped working during the resize.</p>
+<h3>Try it in Hingecheck Studio</h3>
+<p>Install the <a href="https://github.com/smmariquit/hingecheck/releases/latest">GitHub release</a> in a project with Node.js 20 or newer. Studio runs locally in Chromium. Only open sites you trust. Taps can submit real forms.</p>
+<pre><code>npm install -D https://github.com/smmariquit/hingecheck/releases/download/v1.4.2/hingecheck-1.4.2.tgz
+npx playwright install chromium
+npx hingecheck --studio</code></pre>
+<p>Open the local address printed in your terminal. Paste a URL and press Enter. Studio checks the selected view automatically. Try <a href="https://room-tba.uplb.tools/">Room TBA</a> on the iPhone Duo cover, then switch to the inner display. <a href="https://github.com/smmariquit/hingecheck#readme">Watch the demo or install with Bun</a>.</p>
+<h3>Check a live unfold with Playwright</h3>
+<pre><code>npx hingecheck http://localhost:3000 --presets iphone-duo --check-transition</code></pre>
+<p>Replace the URL with yours. The CLI checks ten iPhone Duo sizes and resizes the cover view without reloading. Check the screenshots for missing content. To test an open menu, <a href="https://github.com/smmariquit/hingecheck#test-an-open-menu-with-playwright">run the audit inside your Playwright test</a>.</p>
+<h2>Where should the bottom navigation go?</h2>
+<p>A hinge can split a button in the middle of the screen. A home indicator can get in the way at the bottom. Check both positions separately.</p>
+<p>If your page uses <code>viewport-fit=cover</code>, add the bottom inset to your usual padding.</p>
+<pre><code>.bottom-nav {
+  padding-bottom: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}</code></pre>
+<p>Tap each navigation button on a phone. Hide the browser bars and try again. Repeat after unfolding the phone. Hingecheck doesn’t yet check Apple’s navigation safe areas. The red band in the demo simulates a gap. A continuous display can have a crease with no missing pixels.</p>
+<h2 id="resources">Foldable web design resources</h2>
+<ul>
+<li><a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo">Apple’s iPhone Duo design guide</a> covers control placement and safe areas in native apps.</li>
+<li><a href="https://webkit.org/blog/18486/webkit-features-for-safari-27-1/">WebKit’s Safari 27.1 guide</a> lists the window sizes to test with browser bars expanded and collapsed.</li>
+<li><a href="https://webkit.org/blog/7929/designing-websites-for-iphone-x/">WebKit’s guide to edge-to-edge layouts</a> explains how viewport settings and CSS safe area insets work together.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Viewport_segments_API">MDN’s Viewport Segments API guide</a> explains how to detect separate panes. Check browser support before relying on it.</li>
+<li><a href="https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps">Android’s adaptive app guide</a> covers keeping a task in progress when a device changes shape.</li>
+</ul>
+<p><a href="https://github.com/smmariquit/hingecheck/issues/new?template=layout.md">Report a layout Hingecheck missed</a> and tell us how to reproduce it on your device.</p>
+</article>
 <script>
 const presets = [
-  ['Book','z-fold-book','884 × 1104','Split dialog','The crease cuts through the print button. Docking the ticket in the left pane keeps the whole button in reach.'],
+  ['Book','z-fold-book','884 × 1104','Split dialog','The simulated hinge crosses the print button. Docking the ticket in the left pane keeps the whole button in reach.'],
   ['Cover','z-fold-cover','344 × 882','Overflow','The 390px ticket exceeds the cover by 46px. A fluid width leaves room on both sides.'],
   ['Tabletop','z-fold-tabletop','884 × 1104','Split dialog','The fold runs through the route. The corrected layout uses the height of the top pane.'],
   ['Pixel Fold','pixel-fold-book','1038 × 1080','Split dialog','A wider screen still splits a centered ticket. The left pane fits the ticket and its print button.'],
@@ -69,7 +122,7 @@ for (const [label, id, size, issue, detail] of presets) {
     for (const state of ['before','fixed']) {
       const img = document.getElementById(state)
       img.src = 'shots/' + state + '-' + id + '.png'
-      img.alt = label + ' ticket, ' + (state === 'before' ? issue : 'fixed')
+    img.alt = label + (state === 'before' ? ' ticket before the fix (' + issue + ')' : ' ticket after the CSS fix')
     }
     document.getElementById('size').textContent = id + ' / ' + size + ' CSS px'
     document.getElementById('detail').textContent = detail

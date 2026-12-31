@@ -8,6 +8,8 @@ Try the demo with [Room TBA](https://room-tba.uplb.tools/). Choose **iPhone Duo*
 
 [Download v1.4.2](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.2) | [See the CSS fix for a ticket crossing the fold](demo/studio.png) | [View all six audit screenshots](demo/shots/before.png)
 
+[Compare six layouts in the browser](https://hingecheck.pages.dev/) or [browse the foldable design resources](https://hingecheck.pages.dev/#resources).
+
 ## Hingecheck Studio
 
 Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.

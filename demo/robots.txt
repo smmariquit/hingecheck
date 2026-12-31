@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hingecheck.pages.dev/sitemap.xml
