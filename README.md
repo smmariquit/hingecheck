@@ -1,12 +1,14 @@
 # hingecheck
 
-A centered print button can land right on the fold. Hingecheck opens a URL in Chromium, tests six foldable layouts and points to the CSS selectors that need attention.
+Paste a URL into Hingecheck Studio to check how your site fits a foldable screen. Switch devices or bend the display to check the new layout.
 
-[Watch the 19-second Studio demo](https://github.com/smmariquit/hingecheck/releases/download/v1.2.0/hingecheck-studio.mp4) | [Download v1.4.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.0) | [View all six audit screenshots](demo/shots/before.png)
+![Room TBA moves from the simulated iPhone Duo cover to its folding inner display.](demo/room-tba.gif)
+
+Try the demo with [Room TBA](https://room-tba.uplb.tools/). Choose **iPhone Duo**, switch from **Outer portrait** to **Inner landscape**, then click **Bend**. Click the issue count to see what Chromium measured.
+
+[Download v1.4.0](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.0) | [See the CSS fix for a ticket crossing the fold](demo/studio.png) | [View all six audit screenshots](demo/shots/before.png)
 
 ## Hingecheck Studio
-
-![Studio shows a live train ticket crossing a flexible crease and the CSS that moves it to one pane.](demo/studio.png)
 
 Use Node.js 20 or newer. Install Studio and the audit CLI from GitHub Releases in your project.
 
