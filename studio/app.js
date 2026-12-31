@@ -288,7 +288,9 @@ function updateAngle(value, request = true) {
   $("ticks").setAttribute("d", tickPath(value));
   $("degrees").textContent = cover ? "—" : value + "°";
   $("flatten").textContent = value === 180 && !cover ? "Bend" : "Flat";
-  for (const button of modes) button.disabled = cover;
+  for (const button of modes) {
+    button.disabled = cover || (button.dataset.mode === "gap" && !current().hinge.maskLength);
+  }
   phone?.setAngle(value);
   if (request && mode() !== old) refresh();
 }
@@ -304,6 +306,10 @@ function stop() {
 function selectPosture(next) {
   stop();
   const duo = device.value === "duo";
+  if (duo) {
+    model = "crease";
+    modes.forEach((button) => pressed(button, button.dataset.mode === model));
+  }
   $("duoWindow").hidden = !duo;
   postures[0].parentElement.hidden = duo;
   const options = views[device.value] ?? { cover: duoSize.value };
@@ -526,8 +532,9 @@ $("read").onclick = () => {
     "Reproduce the issue before editing. Verify the fix at the same size and after unfolding.",
     JSON.stringify({ presetId, mode, cssApplied, signals, segments, element, issues }, null, 2),
   ].join("\n");
-  $("explanation").textContent =
-    "The angle controls the 3D model. Chromium reports posture and viewport segments separately. CSS can use the segment boundaries to position elements.";
+  $("explanation").textContent = presetId.startsWith("iphone-duo-")
+    ? "Chromium uses Safari’s published window sizes. Bending the inner display simulates a centered crease. Safari 27.1 requires feature flags for posture and segments."
+    : "The angle controls the 3D model. Chromium reports posture and viewport segments separately. CSS can use the segment boundaries to position elements.";
   const values = $("values");
   values.replaceChildren();
   function group(label, entries) {

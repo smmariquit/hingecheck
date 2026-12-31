@@ -1,11 +1,11 @@
 ---
 name: hingecheck
-description: Audit and fix web UIs across foldable devices, narrow cover screens, unfolded inner displays, tabletop postures, and physical hinge seams using Chromium CDP (Viewport Segments API and Device Posture API). Use when testing responsive layouts on Galaxy Z Fold, Pixel Fold, or Galaxy Z Flip, fixing overflow on 344px cover screens, docking modals or toolbars away from the center fold crease, or generating a visual foldable contact sheet.
+description: Audit and fix web UIs across foldable devices, narrow cover screens, unfolded inner displays, tabletop postures, and physical hinge seams using Chromium CDP (Viewport Segments API and Device Posture API). Use when testing responsive layouts on iPhone Duo, Galaxy Z Fold, Pixel Fold, or Galaxy Z Flip, fixing overflow on 344px cover screens, docking modals or toolbars away from the center fold crease, or generating a visual foldable contact sheet.
 ---
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
-Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.1) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
 
 
 Run `npx --no-install hingecheck <url> --check-transition` to audit any local or live web UI across 6 foldable postures (Galaxy Z Fold cover, Z Fold inner book, Pixel 9 Pro Fold inner, Z Fold tabletop, Z Flip Flex tabletop, and Z Flip cover window).
@@ -16,7 +16,7 @@ Run `npx --no-install hingecheck <url> --check-transition` to audit any local or
 4. Fix issues using fluid CSS (`min(100%, ...)`, `minmax(0, 1fr)`, `max-width: 65ch`) paired with `@media (horizontal-viewport-segments: 2)`, `@media (vertical-viewport-segments: 2)`, `env(viewport-segment-*)`, and `@media (max-height: 480px)` fallbacks.
 5. Re-run `npx --no-install hingecheck <url> --check-transition` and verify all postures pass.
 
-For iPhone Duo, use `--presets iphone-duo --check-transition` to check ten WebKit viewport sizes and a 382px to 951px resize. These are Chromium CSS measurements. Verify Safari behavior separately.
+For iPhone Duo, use `--presets iphone-duo --check-transition` to check ten WebKit viewport sizes and a 382px to 951px resize. These are Chromium CSS measurements. CLI runs stay flat. To reproduce a bent inner screen, select its size in Studio and click **Bend**. Verify Safari behavior separately.
 
 ## Inspect a Studio snapshot
 

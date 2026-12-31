@@ -35,8 +35,23 @@ export interface StudioBrowser {
   close(): Promise<void>;
 }
 
+// Studio can bend a flat Duo viewport without changing the CLI's Safari size checks.
+export const STUDIO_PRESETS = FOLDABLE_PRESETS.map((preset): FoldablePreset => {
+  if (!preset.id.startsWith("iphone-duo-inner-")) return preset;
+  const landscape = preset.width > preset.height;
+  return {
+    ...preset,
+    posture: "folded",
+    hinge: {
+      orientation: landscape ? "vertical" : "horizontal",
+      offset: Math.floor((landscape ? preset.width : preset.height) / 2),
+      maskLength: 0,
+    },
+  };
+});
+
 function resolveInput(input: StudioInput): FoldablePreset {
-  const preset = FOLDABLE_PRESETS.find((p) => p.id === input?.presetId);
+  const preset = STUDIO_PRESETS.find((p) => p.id === input?.presetId);
   if (!preset) throw new Error("Unknown foldable preset.");
   if (!["flat", "crease", "gap", "flat-gap"].includes(input.mode)) throw new Error("Unknown fold mode.");
   if (typeof input.css !== "string" || typeof input.selector !== "string") {
@@ -61,10 +76,11 @@ function resolveInput(input: StudioInput): FoldablePreset {
   }
 
   if (!preset.hinge || input.mode === "flat") return { ...preset, hinge: undefined, posture: "continuous" };
+  if (!preset.hinge.maskLength && input.mode !== "crease") throw new Error("Use a flexible crease on iPhone Duo.");
   if (input.mode === "gap") return preset;
   if (input.mode === "flat-gap") return { ...preset, posture: "continuous" };
   const orientation = preset.hinge.orientation;
-  const offset = (orientation === "vertical" ? preset.width : preset.height) / 2;
+  const offset = Math.floor((orientation === "vertical" ? preset.width : preset.height) / 2);
   return { ...preset, hinge: { orientation, offset, maskLength: 0 } };
 }
 

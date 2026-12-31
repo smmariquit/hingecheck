@@ -97,6 +97,15 @@ describe("Studio browser", () => {
     expect(reset.element).toBeNull();
   }, 20_000);
 
+  it("simulates a Duo crease without dropping the odd pixel or inserting a gap", async () => {
+    const landscape = { ...input, presetId: "iphone-duo-inner-landscape", mode: "crease" } as const;
+    const book = await browser.render(landscape);
+    expect(book.segments.map(s => s.width)).toEqual([475, 476]);
+    const laptop = await browser.render({ ...landscape, presetId: "iphone-duo-inner-portrait" });
+    expect(laptop.segments.map(s => s.height)).toEqual([433, 434]);
+    await expect(browser.render({ ...landscape, mode: "gap" })).rejects.toThrow(/crease/);
+  }, 30_000);
+
   it("recovers from bad inputs", async () => {
     await expect(browser.render({ ...input, tap: { x: -1, y: 0 } })).rejects.toThrow(/viewport/);
     await expect(browser.render({ ...input, selector: "[" })).rejects.toThrow();

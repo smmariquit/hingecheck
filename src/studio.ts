@@ -3,8 +3,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FOLDABLE_PRESETS } from "./presets.js";
-import { createStudioBrowser, type StudioBrowser, type StudioInput } from "./studio-browser.js";
+import { STUDIO_PRESETS, createStudioBrowser, type StudioBrowser, type StudioInput } from "./studio-browser.js";
 
 const root = fileURLToPath(new URL("../studio/", import.meta.url));
 const three = dirname(createRequire(import.meta.url).resolve("three"));
@@ -77,7 +76,7 @@ export async function startStudio(target?: string, port = 4179) {
         res.writeHead(200, { "Content-Type": "application/json" }).end(
           JSON.stringify({
             host: target ? new URL(target).host : null,
-            presets: FOLDABLE_PRESETS,
+            presets: STUDIO_PRESETS,
           }),
         );
         return;

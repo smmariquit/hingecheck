@@ -1,11 +1,11 @@
 ---
 name: hingecheck
-description: Audit and fix web UIs across foldable devices, narrow cover screens, unfolded inner displays, tabletop postures, and physical hinge seams using Chromium CDP (Viewport Segments API and Device Posture API). Use when testing responsive layouts on Galaxy Z Fold, Pixel Fold, or Galaxy Z Flip, fixing overflow on 344px cover screens, docking modals or toolbars away from the center fold crease, or generating a visual foldable contact sheet.
+description: Audit and fix web UIs across foldable devices, narrow cover screens, unfolded inner displays, tabletop postures, and physical hinge seams using Chromium CDP (Viewport Segments API and Device Posture API). Use when testing responsive layouts on iPhone Duo, Galaxy Z Fold, Pixel Fold, or Galaxy Z Flip, fixing overflow on 344px cover screens, docking modals or toolbars away from the center fold crease, or generating a visual foldable contact sheet.
 ---
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
-Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.1) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
 
 
 Standard responsive testing checks a 1440px desktop and a 390px phone, leaving three foldable blind spots untested:
@@ -92,9 +92,9 @@ Unpin or compact sticky headers and bottom bars when vertical height is constrai
 
 ## 4. Re-run to verify
 
-Re-run `npx --no-install hingecheck <url> --check-transition` after your edits and confirm zero errors and a clean `contact-sheet.png`. Note that Firefox and Safari do not yet expose `viewport-segments` or `device-posture`, so base layouts at `344px` and `884px` must remain clean even when segment media queries do not match.
+Re-run `npx --no-install hingecheck <url> --check-transition` after your edits and confirm zero errors and a clean `contact-sheet.png`. Check the layout at `344px` and `884px` with segment queries disabled. Safari 27.1 gates posture and segment APIs behind flags.
 
-For iPhone Duo, use `--presets iphone-duo --check-transition` to check ten WebKit viewport sizes and a 382px to 951px resize. These are Chromium CSS measurements. Verify Safari behavior separately.
+For iPhone Duo, use `--presets iphone-duo --check-transition` to check ten WebKit viewport sizes and a 382px to 951px resize. These are Chromium CSS measurements. CLI runs stay flat. To reproduce a bent inner screen, select its size in Studio and click **Bend**. Verify Safari behavior separately.
 
 ## Inspect a Studio snapshot
 

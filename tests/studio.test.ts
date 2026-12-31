@@ -104,6 +104,12 @@ describe("Studio server", () => {
       await page.selectOption("#duoSize", "iphone-duo-inner-landscape-large");
       await idle();
       expect(await page.innerText("#dimensions")).toContain("951 × 620");
+      expect(await page.isDisabled('[data-mode="gap"]')).toBe(true);
+      expect(await page.innerText("#flatten")).toBe("Bend");
+      await page.click("#flatten");
+      await page.waitForFunction(() => document.getElementById("segments")?.textContent?.includes("2 segments"));
+      await page.selectOption("#duoSize", "iphone-duo-split");
+      await idle();
       expect(await page.isDisabled("#angleRange")).toBe(true);
       await page.setViewportSize({ width: 320, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
