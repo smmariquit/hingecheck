@@ -191,6 +191,12 @@ Check the screenshot before trusting a clean report. By default, Studio and the 
 
 Pass `--wait 2000` to replace the CLI’s automatic wait with a fixed two seconds after page load. In Playwright, wait for the content you need before calling `runDomAudit`. The example below waits for the menu after unfolding.
 
+On Room TBA, the controls appeared before the map. This command captured the tiles on our test connection. Adjust the delay for yours.
+
+```sh
+npx hingecheck https://room-tba.uplb.tools/ --presets iphone-duo-inner-landscape --wait 8000
+```
+
 ## Test an open menu with Playwright
 
 Use `runDomAudit` to check a page in your existing Chromium test without reloading it.
