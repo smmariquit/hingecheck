@@ -1,6 +1,6 @@
 {
   "name": "hingecheck",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Audit web UIs across foldable devices, postures, and hinge seams using Chromium CDP and Playwright.",
   "license": "MIT",
   "author": "Simonee Ezekiel Mariquit",

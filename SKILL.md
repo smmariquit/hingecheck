@@ -5,7 +5,7 @@ description: Audit and fix web UIs across foldable devices, narrow cover screens
 
 # Foldable UI Audit & Fix Workflow (`hingecheck`)
 
-Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.3.2) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
+Use the installed local CLI. If it’s missing, install the [GitHub release](https://github.com/smmariquit/hingecheck/releases/tag/v1.4.0) using the README instructions before running the audit. Run `npx playwright install chromium` if Chromium is missing.
 
 
 Standard responsive testing checks a 1440px desktop and a 390px phone, leaving three foldable blind spots untested:

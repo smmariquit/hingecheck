@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createServer } from "node:http";
 import { parseCliArgs } from "../src/cli.js";
 import { launchChromiumBrowser } from "../src/runner.js";
 import { startStudio } from "../src/studio.js";
@@ -28,6 +29,15 @@ describe("Studio server", () => {
       body: "{}",
     });
     expect(foreign.status).toBe(403);
+    const open = (url: string, origin = server.origin) => fetch(server.origin + "/open", {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    expect((await open("https://example.org", "https://example.org")).status).toBe(403);
+    for (const url of ["file:///tmp/test", "https://user:secret@example.org", server.origin, "javascript:alert(1)"]) {
+      expect((await open(url)).status).toBe(400);
+    }
     expect((await fetch(server.origin + "/package.json")).status).toBe(404);
     expect((await fetch(server.origin + "/config")).status).toBe(200);
   });
@@ -114,6 +124,40 @@ describe("Studio server", () => {
       await page.setViewportSize({ width: 320, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       expect(errors).toEqual([]);
+      const site = createServer((req, res) => {
+        res.writeHead(req.url === "/missing" ? 404 : 200, { "Content-Type": "text/html" });
+        res.end('<meta name="viewport" content="width=device-width"><div style="width:670px">Example</div>');
+      });
+      await new Promise<void>(resolve => site.listen(0, "127.0.0.1", resolve));
+      try {
+        const address = site.address();
+        if (!address || typeof address === "string") throw new Error("Missing site port");
+        const url = "127.0.0.1:" + address.port;
+        await page.fill("#host", url + "/test");
+        await page.press("#host", "Enter");
+        await idle();
+        expect(await page.inputValue("#host")).toBe("http://" + url + "/test");
+        expect(await page.inputValue("#selector")).toBe("body");
+        expect(await page.innerText("#summary")).toBe("1 issue");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        await page.click("#summary");
+        expect(await page.innerText("#values")).toContain("293px past the 385px");
+        await page.keyboard.press("Escape");
+        await page.fill("#host", url + "/missing");
+        await page.click("#checkUrl");
+        await idle();
+        expect(await page.innerText("#notice")).toContain("404");
+        expect(await page.inputValue("#host")).toBe("http://" + url + "/test");
+        const stale = await fetch(server.origin + "/render", {
+          method: "POST", headers: { origin: server.origin, "content-type": "application/json" }, body: "{}",
+        });
+        expect(stale.status).toBe(409);
+        await page.click("#reload");
+        await idle();
+        expect(await page.isVisible("#notice")).toBe(false);
+      } finally {
+        site.close();
+      }
     } finally {
       await browser.close();
     }

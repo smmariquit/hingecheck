@@ -8,7 +8,7 @@ const range = $("angleRange");
 const editor = $("css");
 const config = await fetch("/config").then((r) => r.json());
 const presets = new Map(config.presets.map((p) => [p.id, p]));
-const demo = !config.host;
+let demo = !config.host;
 const device = $("device");
 const postures = all("[data-posture]");
 const modes = all("[data-mode]");
@@ -55,7 +55,14 @@ function mode() {
 }
 const pressed = (button, on) => button.setAttribute("aria-pressed", String(on));
 const size = (w, h) => Math.round(w) + " × " + Math.round(h);
-$("host").textContent = config.host || "Northbound demo";
+$("host").value = config.url || "";
+$("site").onsubmit = (event) => {
+  event.preventDefault();
+  if (busy) return;
+  stop();
+  refresh({ url: $("host").value });
+};
+$("summary").onclick = () => $("read").click();
 $("selector").value = demo ? "#ticket" : "body";
 
 function notify(message, duration = 3600) {
@@ -219,38 +226,69 @@ function inspect(data, preset, kind) {
 async function refresh(action = {}) {
   const preset = current(),
     kind = mode();
-  const input = { presetId: preset.id, mode: kind, css: applied, selector: $("selector").value, ...action };
+  const opening = action.url !== undefined;
+  const input = { presetId: preset.id, mode: kind, revision: config.revision, css: applied, selector: $("selector").value, ...action };
   if (busy) {
     pending = action;
     return;
   }
   busy = true;
+  $("checkUrl").disabled = true;
+  $("summary").disabled = true;
+  if (opening) {
+    $("checkUrl").textContent = "Checking…";
+    $("host").readOnly = true;
+    document.querySelector("main").inert = true;
+    $("notice").hidden = true;
+  }
   $("host").parentElement.classList.add("busy");
   $("export").disabled = true;
   try {
-    const response = await fetch("/render", {
+    const response = await fetch(opening ? "/open" : "/render", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     });
     if (!response.ok) throw new Error(await response.text());
     const data = await response.json();
+    if (opening) {
+      demo = false;
+      config.revision = data.revision;
+      $("host").value = config.url = data.url;
+      $("selector").value = "body";
+      applied = "";
+      if (editor.value === previousExample) editor.value = example();
+      previousExample = example();
+      showBounds = false;
+      setPicking(false);
+    }
     if (pending) return;
     if (phone) await phone.display(data, preset, kind, angle);
     else $("still").src = data.image;
-    result = { ...data, presetId: preset.id, mode: kind, cssApplied: Boolean(input.css) };
+    result = { ...data, presetId: preset.id, mode: kind, cssApplied: Boolean(applied) };
     $("notice").hidden = true;
     if (action.pick && data.element) {
       $("selector").value = data.element.selector;
       showBounds = true;
     }
+    const count = data.issues.length;
+    $("summary").hidden = demo;
+    $("summary").textContent = count === 1 ? "1 issue" : count + " issues";
+    $("summary").classList.toggle("warn", count > 0);
+    $("summary").title = "View findings for " + preset.name + " at " + size(data.width, data.height);
     inspect(data, preset, kind);
     colorize();
   } catch (error) {
-    notify(error.message.slice(0, 230), 0);
+    if (opening) $("host").value = config.url || "";
+    notify((opening ? "Couldn't open this site. " : "") + error.message.slice(0, 230), 0);
   } finally {
     $("loading").hidden = true;
     busy = false;
+    $("checkUrl").disabled = false;
+    $("checkUrl").textContent = "Check URL";
+    $("summary").disabled = false;
+    $("host").readOnly = false;
+    document.querySelector("main").inert = false;
     $("host").parentElement.classList.remove("busy");
     $("export").disabled = !result;
     if (pending) {

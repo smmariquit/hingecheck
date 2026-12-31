@@ -16,14 +16,25 @@ const files = new Map([
   ["/three.core.js", [join(three, "three.core.js"), "text/javascript"]],
 ]);
 
-async function readInput(req: IncomingMessage): Promise<StudioInput> {
+function websiteUrl(value: unknown, origin: string) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || /[\s\\]/.test(raw)) throw new Error("Enter a website URL.");
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(raw);
+  const url = new URL(raw.includes("://") ? raw : (local ? "http://" : "https://") + raw);
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
+      url.origin === origin || (!local && !raw.includes("://") && !url.hostname.includes(".")))
+    throw new Error("Use an HTTP or HTTPS website without embedded credentials.");
+  return url;
+}
+
+async function readInput(req: IncomingMessage): Promise<StudioInput & { url?: string; revision?: number }> {
   let body = "";
   req.setEncoding("utf8");
   for await (const chunk of req) {
     body += chunk;
     if (body.length > 64_000) throw new Error("The preview request is too large.");
   }
-  return JSON.parse(body) as StudioInput;
+  return JSON.parse(body);
 }
 
 export async function startStudio(target?: string, port = 4179) {
@@ -32,6 +43,8 @@ export async function startStudio(target?: string, port = 4179) {
   let origin = "";
   let session: Promise<StudioBrowser> | undefined;
   let queued = 0;
+  let opening = false;
+  let revision = 0;
   const server = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -46,19 +59,42 @@ export async function startStudio(target?: string, port = 4179) {
     }
     try {
       const route = new URL(req.url!, origin).pathname;
-      if (req.method === "POST" && route === "/render") {
+      if (req.method === "POST" && (route === "/render" || route === "/open")) {
         if (req.headers.origin !== origin || req.headers["content-type"] !== "application/json") {
           res.writeHead(403).end();
           return;
         }
         const input = await readInput(req);
-        if (queued >= 4) {
+        if ((input.revision ?? 0) !== revision) {
+          res.writeHead(409).end("Another tab changed the site. Refresh Studio to continue.");
+          return;
+        }
+        if (opening || (route === "/open" && queued) || queued >= 4) {
           res.writeHead(429).end("Another preview is rendering. Try again.");
           return;
         }
         queued++;
         try {
-          // Only the CLI chooses the target. Web requests can't navigate arbitrary URLs.
+          if (route === "/open") {
+            const url = websiteUrl(input.url, origin);
+            opening = true;
+            const next = await createStudioBrowser(url.href);
+            const result = await next.render({
+              presetId: input.presetId, mode: input.mode, selector: "body", css: "",
+            }).catch(async error => {
+              await next.close();
+              throw error;
+            });
+            const previous = session;
+            session = Promise.resolve(next);
+            target = url.href;
+            revision++;
+            await (await previous)?.close();
+            res.writeHead(200, { "Content-Type": "application/json" }).end(
+              JSON.stringify({ ...result, url: target, revision }),
+            );
+            return;
+          }
           session ??= createStudioBrowser(
             target ?? new URL("../studio/ride.html", import.meta.url).href,
           ).catch((error) => {
@@ -68,6 +104,7 @@ export async function startStudio(target?: string, port = 4179) {
           const result = await (await session).render(input);
           res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(result));
         } finally {
+          if (route === "/open") opening = false;
           queued--;
         }
         return;
@@ -75,6 +112,8 @@ export async function startStudio(target?: string, port = 4179) {
       if (req.method === "GET" && route === "/config") {
         res.writeHead(200, { "Content-Type": "application/json" }).end(
           JSON.stringify({
+            revision,
+            url: target,
             host: target ? new URL(target).host : null,
             presets: STUDIO_PRESETS,
           }),

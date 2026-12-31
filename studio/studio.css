@@ -72,15 +72,17 @@ button.icon { padding: 0; width: 34px; flex: none; color: #ccc; }
 .brand small { font-size: inherit; color: var(--muted); font-weight: 400; margin-left: -3px; }
 .source {
   margin-left: auto;
+  flex: 1;
+  max-width: 680px;
   gap: 9px;
   color: #ccc;
   font-size: 13px;
   min-width: 0;
 }
-.source span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.source i { width: 7px; height: 7px; background: #96d6ac; border-radius: 50%; flex: none; }
-.source.busy i { background: var(--accent); }
-.source button { margin-left: -5px; }
+#host { min-width: 0; flex: 1; height: 34px; padding: 0 11px; background: var(--recess); border: 1px solid var(--line); border-radius: 8px; }
+#checkUrl { background: var(--accent); color: #191919; font-weight: 650; white-space: nowrap; }
+#summary { margin-left: auto; font-size: 12px; white-space: nowrap; }
+#summary.warn { color: var(--accent); }
 .source svg { width: 15px; }
 #export, #flatten, #animate, .tabs [aria-pressed="true"], #apply.applied, dialog button {
   background: var(--face);
@@ -315,6 +317,10 @@ dialog p { line-height: 1.5; color: var(--muted); margin: 12px 0; }
   .camera { gap: 0; }
 }
 @media (max-width: 945px) {
+  header.topbar { flex-wrap: wrap; height: auto; gap: 8px; padding: 10px 12px; }
+  .source { order: 3; flex: 0 0 100%; max-width: none; }
+  #export { margin-left: auto; }
+  #summary:not([hidden]) + #export { margin-left: 0; }
   main { display: block; height: auto; }
   .stage { height: clamp(540px, 78dvh, 820px); }
   aside { border: 0; border-top: 1px solid var(--line); overflow: visible; display: grid; grid-template-columns: 1fr 1fr; }
@@ -326,7 +332,7 @@ dialog p { line-height: 1.5; color: var(--muted); margin: 12px 0; }
   .topbar { gap: 9px; height: 54px; padding: 0 12px; }
   .brand { font-size: 17px; gap: 6px; }
   .brand svg { width: 24px; height: 24px; }
-  .source span, .source i, .dock label svg { display: none; }
+  .dock label svg { display: none; }
   #export { font-size: 12px; padding: 0 9px; }
   .devices { flex-wrap: wrap; padding: 9px 14px 0; }
   #duoWindow { order: 3; width: 100%; }

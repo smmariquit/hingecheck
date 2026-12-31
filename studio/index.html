@@ -121,9 +121,12 @@
     <svg viewBox="0 0 32 32" aria-hidden="true" stroke="none"><path d="M2 4l13 4v21L2 25z" fill="#ff945c"/><path d="M17 8l13-4v21l-13 4z" fill="#ffe1cd"/></svg>
     Hingecheck <small>Studio</small>
   </div>
-  <div class="source"><i></i><span id="host">Northbound demo</span>
-    <button class="icon" id="reload" aria-label="Reload the app" title="Reload the app"><svg><use href="#refresh"/></svg></button>
-  </div>
+  <form class="source" id="site">
+    <input id="host" aria-label="Website URL" placeholder="Paste a website URL" inputmode="url" spellcheck="false" autocomplete="off" required>
+    <button id="checkUrl" type="submit" disabled>Check URL</button>
+    <button class="icon" type="button" id="reload" aria-label="Reload the app" title="Reload the app"><svg><use href="#refresh"/></svg></button>
+  </form>
+  <button id="summary" hidden aria-live="polite" aria-haspopup="dialog"></button>
   <button id="export" disabled><svg><use href="#down"/></svg>Export PNG</button>
 </header>
 <main>
