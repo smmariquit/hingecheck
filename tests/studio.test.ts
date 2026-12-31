@@ -87,6 +87,7 @@ describe("Studio server", () => {
       const audit = await page.evaluate(() => navigator.clipboard.readText());
       const snapshot = JSON.parse(audit.slice(audit.indexOf("{")));
       expect(snapshot).toMatchObject({ presetId: "z-fold-book", mode: "gap", cssApplied: false });
+      expect(snapshot.screen).toEqual({ width: 884, height: 1104 });
       expect(snapshot.issues.length).toBeGreaterThan(0);
       expect(snapshot).not.toHaveProperty("image");
       expect(snapshot).not.toHaveProperty("url");
@@ -139,6 +140,7 @@ describe("Studio server", () => {
         expect(await page.inputValue("#host")).toBe("http://" + url + "/test");
         expect(await page.inputValue("#selector")).toBe("body");
         expect(await page.innerText("#summary")).toBe("1 issue");
+        expect(await page.innerText("#dimensions")).toMatch(/Screen 385 × 571 .*Layout 678 ×/);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
         await page.click("#summary");
         expect(await page.innerText("#values")).toContain("293px past the 385px");
