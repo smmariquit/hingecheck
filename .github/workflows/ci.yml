@@ -30,3 +30,13 @@ jobs:
           ./node_modules/.bin/hingecheck --list-presets
           node --input-type=module -e 'import { runDomAudit } from "hingecheck"; import assert from "node:assert/strict"; assert.equal(typeof runDomAudit, "function")'
           npx --no-install hingecheck --demo fixed --presets z-fold-cover --fail-on warn
+          npx --no-install hingecheck --demo fixed --presets iphone-duo --check-transition --out duo --json --fail-on warn > agent.json
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const report = require('./agent.json');
+          assert.deepEqual(report, require('./duo/report.json'));
+          assert.equal(new Set(report.results.map(r => r.preset.id)).size, 10);
+          assert.equal(report.transition.fromPresetId, 'iphone-duo-cover');
+          assert.equal(report.transition.toPresetId, 'iphone-duo-inner-landscape');
+          assert.deepEqual(report.transition.issues, []);
+          NODE
