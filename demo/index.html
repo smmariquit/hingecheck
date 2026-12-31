@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%2315352d%22 d=%22M0 1L11 5V23L0 19ZM13 5L24 1V19L13 23Z%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23ff945c%22 d=%22M0 1L11 5V23L0 19ZM13 5L24 1V19L13 23Z%22/%3E%3C/svg%3E">
 <title>Foldable website testing and CSS fixes | Hingecheck</title>
 <meta name="description" content="Compare foldable layouts before and after a CSS fix. Test iPhone Duo and Galaxy Z Fold sizes, check navigation safe areas and run Hingecheck with Playwright.">
 <link rel="canonical" href="https://hingecheck.pages.dev/">
@@ -14,58 +14,128 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+/*
+Shipbits Rolling Ruler, Graphite materials and Mono icons
+https://github.com/cadornajansen/shipbits
+
+MIT License
+
+Copyright (c) 2026 Jansen Cadorna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/* Shipbits Graphite and Mono. */
 * {box-sizing:border-box}
-body {margin:0 auto; padding:0 5vw 2rem; max-width:1500px; font:16px/1.45 Arial,sans-serif; color:#15352d; background:#fcfaf2}
-header, nav, figcaption, footer {display:flex; align-items:center; justify-content:space-between; gap:12px}
-header {padding:20px 0; border-bottom:1px solid #b7c0ac}
-strong {font-size:24px;letter-spacing:-1px}
-strong:before {content:""; display:inline-block; width:24px; height:22px; background:linear-gradient(90deg,#15352d 44%,transparent 44% 56%,#15352d 56%);clip-path:polygon(0 0,50% 17%,100% 0,100% 83%,50% 100%,0 83%);vertical-align:-2px;margin-right:9px}
-a {color:inherit; text-underline-offset:4px}
-main {display:grid;grid-template-columns: 30% 1fr; gap:4vw;align-items:center; margin:5vh 0}
-h1 {font:normal clamp(36px,4.5vw,74px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
-p {max-width:38ch; margin:22px 0}
-nav {flex-wrap:wrap;justify-content:start;gap:7px}
-button {font:inherit; font-size:15px; background:none; color:inherit; border:1px solid #a4af9e;border-radius:24px;padding:9px 15px;cursor:pointer}
-button:hover {background:#e4edcf}
-[aria-pressed=true], [aria-pressed=true]:hover {background:#15352d;color:#e2fb98}
-#detail {min-height:5.6em; margin-bottom:0}
+:root {
+  color-scheme:dark;
+  --accent:#ffa16c;
+  --line:#393939;
+  --muted:#bdbdbd;
+  --face:linear-gradient(#5c5c5c,#4b4b4b 18%,#393939 84%,#2d2d2d);
+  --relief:inset 0 1px #959595,inset 0 -1px #414141,0 1px 3px #090909aa;
+  font:16px/1.55 Inter,system-ui,sans-serif;
+  background:#1b1b1b;
+  color:#f5f5f5
+}
+body {margin:0 auto;max-width:1480px;padding:0 4vw 5rem}
+::selection {background:#8c4927;color:white}
+a {color:var(--accent);text-underline-offset:4px}
+a:hover {color:white}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+header, strong, footer, figcaption, button, header a, footer a {display:flex;align-items:center}
+header,footer {gap:clamp(12px,2vw,30px);flex-wrap:wrap;font-size:14px;font-weight:550}
+header {min-height:74px;border-bottom:1px solid var(--line)}
+strong {gap:9px;font-size:21px;letter-spacing:-.035em;margin-right:auto}
+strong svg {width:30px;height:30px}
+header a,footer a {min-height:44px;color:#ddd;text-decoration:none}
+header a:hover,footer a:hover {color:var(--accent)}
+header a:last-child {background:var(--face);box-shadow:var(--relief);padding:0 16px;border-radius:7px;color:white}
+main {display:grid;grid-template-columns:34% 1fr;gap:5%;align-items:center;padding:clamp(36px,5vw,80px) 0}
+h1,h2,h3 {line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
+h1 {font-size:clamp(38px,4.1vw,62px);margin:0;font-weight:650}
+h1 em {color:var(--accent);font-style:normal}
+main p {max-width:41ch;color:#ccc;margin:22px 0}
+nav {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#131313;border:1px solid #101010;box-shadow:0 1px #414141,inset 0 2px 5px #0006;padding:5px;border-radius:12px}
+nav:empty {display:none}
+button {justify-content:center;gap:6px;min-height:46px;border:0;border-radius:7px;color:#ccc;background:none;font:550 14px system-ui;cursor:pointer}
+button svg {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button:hover {background:#292929;color:white}
+button[aria-pressed=true] {background:var(--face);box-shadow:var(--relief);color:white}
+button[aria-pressed=true] svg {color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  button {transition:transform .14s ease-out,color .14s}
+  button:active {transform:translateY(1px)}
+}
+#detail {font-size:15px;color:var(--muted);min-height:4.65em;margin-bottom:0}
 section {display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;min-width:0}
 figure {margin:0;min-width:0}
-figcaption {margin-bottom:12px;font-weight:bold}
-img {display:block; width:100%;height:min(61vh,40vw);object-fit:contain;background:#e6ebdd;border-radius:14px}
-span {font:13px monospace; padding:4px 9px;border-radius:4px;background:#d3f077}
-#issue {background:#ffd4b8}
-footer {border-top:1px solid #b7c0ac;padding-top:18px;flex-wrap:wrap;font:14px monospace}
-@media(max-width:850px){
- main {grid-template-columns:1fr; margin:24px 0;gap:15px}
- p {margin:12px 0;max-width:60ch}
- #detail {min-height:0}
- button {font-size:14px;padding:7px 12px}
- img {height:56vw}
- figcaption {flex-wrap:wrap;gap:4px;font-size:14px}
- footer {font-size:13px}
-}
-
-header {flex-wrap:wrap}
-header a, footer a {display:inline-flex;align-items:center;min-height:44px}
-@media(min-width:851px){footer {justify-content:start;gap:24px}footer a:nth-of-type(2){margin-left:auto}}
-header a:first-of-type {margin-left:auto}
-article {margin:4rem auto 0;max-width:72ch;font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.6}
-article p {max-width:none;margin:1em 0}
-h2 {font:normal clamp(1.8rem,3vw,2.6rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.6em 0 .5em;text-wrap:balance}
-h3 {font-size:1.12em;margin:1.6em 0 .4em}
-pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#15352d;color:#fcfaf2;padding:1em;border-radius:8px;font-size:.88em}
+figcaption {justify-content:space-between;margin-bottom:12px;font-weight:600}
+span {font:13px monospace;color:#9ce1b0}
+span:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:currentColor}
+#issue {color:var(--accent)}
+img {display:block;width:100%;height:min(54vh,34vw);object-fit:contain;border-radius:12px;background:radial-gradient(ellipse,#363636,#161616);box-shadow:0 0 0 5px #282828,0 0 0 6px #454545,0 12px 26px #0004}
+footer {padding:14px 0;border-block:1px solid var(--line)}
+#size {font:13px monospace;color:var(--muted);margin-right:auto}
+article {max-width:68ch;margin:5rem auto 0;line-height:1.7;color:#d0d0d0}
+h2,h3 {color:#fafafa;margin:1.7em 0 .5em;scroll-margin-top:2rem}
+h2 {font-size:clamp(1.8rem,3vw,2.4rem)}
+h3 {font-size:1.25rem;letter-spacing:-.02em}
+pre {white-space:pre-wrap;background:#121212;color:#ffe1cd;border:1px solid var(--line);border-radius:10px;padding:1em;font-size:.88em}
 code {overflow-wrap:anywhere}
-a:hover {text-decoration-thickness:2px}
-:focus-visible {outline:3px solid #a23c0b;outline-offset:4px}
-li {margin:.75em 0}
-ol, ul {padding-left:1.3em}
-@media(max-width:540px){header{padding:12px 0;row-gap:0}article a{display:inline-block;max-width:100%;min-height:24px}header a:first-of-type{margin-left:0}header{font-size:14px}strong{width:100%}figcaption{flex-direction:column;align-items:start}button{min-height:44px}}
+ul {padding-left:1.2em}
+li {margin:.9em 0}
+@media(max-width:1140px){
+  main {grid-template-columns:38% 1fr}
+  button {flex-direction:column;gap:3px;min-height:56px;font-size:13px}
+}
+@media(max-width:850px){
+  main {grid-template-columns:1fr;gap:22px;padding:28px 0}
+  main p {max-width:60ch;margin:16px 0}
+  #detail {min-height:0}
+  section {gap:20px;padding:0 6px}
+  img {height:52vw}
+  figcaption {font-size:14px}
+  #size {width:100%}
+  footer {row-gap:4px}
+}
+@media(max-width:540px){
+  header {padding:8px 0;justify-content:space-between;row-gap:2px}
+  main {padding-top:20px}
+  main p {margin:12px 0}
+  button {min-height:50px}
+  strong {width:100%}
+  h1 {font-size:clamp(30px,8.6vw,42px)}
+  figcaption {flex-direction:column;align-items:start;gap:5px}
+  header,footer {font-size:13px}
+  article {margin-top:3rem}
+  article a {display:inline-block;max-width:100%;min-height:24px}
+}
 </style>
-<header><strong>hingecheck</strong><a href="#guide">Testing guide</a><a href="#resources">Resources</a><a href="https://github.com/smmariquit/hingecheck">GitHub</a></header>
+<svg hidden aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M2 4l10 3 10-3v15l-10 3-10-3zM12 7v15"/></symbol>
+  <symbol id="table" viewBox="0 0 24 24"><path d="M5 13V4h14v9l4 6v1H1v-1l4-6h14"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4"/></symbol>
+</svg>
+<header><strong><svg viewBox="0 0 32 32" aria-hidden="true" stroke="none"><path d="M2 4l13 4v21L2 25z" fill="#ff945c"/><path d="M17 8l13-4v21l-13 4z" fill="#ffe1cd"/></svg>Hingecheck</strong><a href="#guide">Testing guide</a><a href="#resources">Resources</a><a href="https://github.com/smmariquit/hingecheck">GitHub</a></header>
 <main>
 <div>
-<h1>Does your site fit a foldable screen?</h1>
+<h1>Does your site fit a <em>foldable screen?</em></h1>
 <p>Compare a train ticket before and after a CSS fix in Hingecheck. The red band marks the simulated hinge.</p>
 <nav aria-label="Display preset"></nav>
 <p id="detail" aria-live="polite">The hinge crosses the print button. Moving the ticket into the left pane keeps the button clear.</p>
@@ -118,7 +188,9 @@ const presets = [
 const nav = document.querySelector('nav')
 for (const [label, id, size, issue, detail] of presets) {
   const button = document.createElement('button')
-  button.textContent = label
+  const icon = id.endsWith("book") ? "book" : id.endsWith("cover") ? "phone" : "table"
+  button.innerHTML = `<svg aria-hidden="true"><use href="#${icon}"/></svg>`
+  button.append(label)
   button.onclick = () => {
     for (const b of nav.children) b.setAttribute('aria-pressed', String(b === button))
     for (const state of ['before','fixed']) {
